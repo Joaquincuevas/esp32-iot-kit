@@ -22,9 +22,9 @@ Necesitas un ESP32 DevKit con un sensor DHT22 ([cableado](#hardware-requerido)),
    ```bash
    cp .env.example .env
    ```
-3. Levanta Mosquitto, InfluxDB, Grafana y el bridge:
+3. Levanta Mosquitto, InfluxDB, Grafana y el bridge, y espera a que estén listos:
    ```bash
-   docker compose up -d
+   docker compose up -d --wait
    ```
 4. Crea la configuración del firmware y completa WiFi, `MQTT_HOST` (la IP de tu equipo en la red local) y las credenciales MQTT de `.env`:
    ```bash

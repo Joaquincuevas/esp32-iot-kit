@@ -6,6 +6,7 @@ import os
 import signal
 import sys
 import time
+from pathlib import Path
 
 import paho.mqtt.client as mqtt
 from influxdb_client import InfluxDBClient, Point, WriteOptions, WritePrecision
@@ -95,9 +96,10 @@ def load_config(environ):
 class Bridge:
     """MQTT callbacks, kept apart from main() so they can be tested without a broker."""
 
-    def __init__(self, write_api, bucket):
+    def __init__(self, write_api, bucket, ready_file=None):
         self.write_api = write_api
         self.bucket = bucket
+        self.ready_file = ready_file
 
     def on_connect(self, client, userdata, flags, reason_code, properties):
         if reason_code.is_failure:
@@ -107,7 +109,16 @@ class Bridge:
         log.info("MQTT connected, subscribing to %s", TOPIC)
         client.subscribe(TOPIC, qos=1)
 
+    def on_subscribe(self, client, userdata, mid, reason_codes, properties):
+        if not reason_codes or any(reason.is_failure for reason in reason_codes):
+            log.error("MQTT subscription to %s refused: %s", TOPIC, reason_codes)
+            return
+        if self.ready_file is not None:
+            self.ready_file.touch()
+
     def on_disconnect(self, client, userdata, flags, reason_code, properties):
+        if self.ready_file is not None:
+            self.ready_file.unlink(missing_ok=True)
         if reason_code != 0:
             log.warning("MQTT disconnected (%s), reconnecting", reason_code)
 
@@ -131,6 +142,11 @@ class Bridge:
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
+    ready_path = os.environ.get("BRIDGE_READY_FILE")
+    ready_file = Path(ready_path) if ready_path else None
+    if ready_file is not None:
+        ready_file.unlink(missing_ok=True)
+
     try:
         config = load_config(os.environ)
     except ConfigError as e:
@@ -143,11 +159,12 @@ def main():
         error_callback=lambda conf, data, err: log.error("InfluxDB write failed: %s", err),
         retry_callback=lambda conf, data, err: log.warning("InfluxDB write retry: %s", err),
     )
-    handlers = Bridge(write_api, config["INFLUX_BUCKET"])
+    handlers = Bridge(write_api, config["INFLUX_BUCKET"], ready_file)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="esp32-iot-kit-bridge")
     client.username_pw_set(config["MQTT_USER"], config["MQTT_PASSWORD"])
     client.on_connect = handlers.on_connect
+    client.on_subscribe = handlers.on_subscribe
     client.on_disconnect = handlers.on_disconnect
     client.on_message = handlers.on_message
     client.reconnect_delay_set(min_delay=1, max_delay=60)
@@ -162,6 +179,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if ready_file is not None:
+            ready_file.unlink(missing_ok=True)
         log.info("Shutting down, flushing pending writes")
         write_api.close()
         influx.close()
