@@ -7,6 +7,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Added
+
+- Un [código de conducta](../../CODE_OF_CONDUCT.md) con un contacto para reportes privados.
+
 ## [0.1.1] - 2026-11-24
 
 ### Added
