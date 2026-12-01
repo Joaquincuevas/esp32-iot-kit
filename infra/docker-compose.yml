@@ -3,7 +3,7 @@ services:
     image: eclipse-mosquitto:2.0.22
     restart: unless-stopped
     ports:
-      - "1883:1883"
+      - "${MOSQUITTO_PORT:-1883}:1883"
     environment:
       MQTT_USER: ${MQTT_USER:?MQTT_USER is missing - copy .env.example to .env and fill it in}
       MQTT_PASSWORD: ${MQTT_PASSWORD:?MQTT_PASSWORD is missing - copy .env.example to .env and fill it in}
@@ -25,7 +25,7 @@ services:
     image: influxdb:2.7.12
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8086:8086"
+      - "127.0.0.1:${INFLUX_PORT:-8086}:8086"
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_ADMIN_USER:?INFLUX_ADMIN_USER is missing - copy .env.example to .env and fill it in}
@@ -46,7 +46,7 @@ services:
     image: grafana/grafana:12.2.1
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${GRAFANA_BIND:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?GRAFANA_ADMIN_USER is missing - copy .env.example to .env and fill it in}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is missing - copy .env.example to .env and fill it in}

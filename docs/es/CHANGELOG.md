@@ -12,11 +12,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Un [código de conducta](../../CODE_OF_CONDUCT.md) con un contacto para reportes privados.
 - Test de integración del bridge contra el Mosquitto real del stack (entrega, mensajes descartados, re-suscripción tras una desconexión, credenciales rechazadas), ejecutado en CI.
 - Una [política de seguridad](../../SECURITY.md) con las versiones soportadas y cómo reportar vulnerabilidades en privado.
+- `MOSQUITTO_PORT`, `INFLUX_PORT` y `GRAFANA_PORT` en `.env` cambian los puertos publicados en el host (por defecto `1883`, `8086` y `3000`).
 
 ### Changed
 
 - El Roadmap del README enlaza cada hito planificado con su issue (#25, #26, #27), añade el catálogo de sensores en YAML (a partir de #17 y #22) y lista alertas y anomalías, deep sleep, buffer offline y OTA firmado como hitos futuros.
 - La [guía de hardware](hardware.md) ya no asigna una versión al deep sleep; remite al roadmap.
+- Grafana se publica en `127.0.0.1` por defecto; define `GRAFANA_BIND=0.0.0.0` para abrirlo a la red local.
 
 ## [0.1.1] - 2026-11-24
 
