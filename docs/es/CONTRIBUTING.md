@@ -23,7 +23,7 @@ docker run --rm -v "$PWD/bridge:/app" -w /app python:3.12 sh -c "pip install -r 
 # desechable en el puerto 18830 para que las lecturas de prueba nunca lleguen a un stack en marcha.
 docker compose -p esp32-iot-kit-test run -d --rm --name esp32-iot-kit-test-broker -p 18830:1883 mosquitto
 (set -a && . ./.env && cd bridge && MQTT_HOST=localhost MQTT_PORT=18830 pytest -q test_integration.py)
-docker stop esp32-iot-kit-test-broker && docker compose -p esp32-iot-kit-test down -v
+docker stop esp32-iot-kit-test-broker && docker volume rm esp32-iot-kit-test_mosquitto-data && docker network rm esp32-iot-kit-test_default
 
 # Stack completo
 cp .env.example .env && docker compose config -q   # valida sin levantar nada
