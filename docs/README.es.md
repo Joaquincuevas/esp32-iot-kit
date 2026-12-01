@@ -98,6 +98,10 @@ Diagrama del sensor suelto, alimentación y calibración en [docs/es/hardware.md
 | `INFLUX_TOKEN` | Token admin, usado por el bridge y Grafana | — |
 | `GRAFANA_ADMIN_USER` | Usuario admin de Grafana | `admin` |
 | `GRAFANA_ADMIN_PASSWORD` | Contraseña admin de Grafana | — |
+| `MOSQUITTO_PORT` | Puerto del host publicado para Mosquitto (opcional) | `1883` |
+| `INFLUX_PORT` | Puerto del host publicado para InfluxDB, solo en `127.0.0.1` (opcional) | `8086` |
+| `GRAFANA_PORT` | Puerto del host publicado para Grafana (opcional) | `3000` |
+| `GRAFANA_BIND` | Dirección del host en la que escucha Grafana (opcional) | `127.0.0.1` |
 
 Las variables `INFLUX_*` solo se aplican en el primer arranque (ver [troubleshooting](es/troubleshooting.md#influxdb-rechaza-el-token-después-de-editar-env)). El bridge también puede correr fuera de Docker leyendo `MQTT_HOST`, `MQTT_PORT` (por defecto `1883`) e `INFLUX_URL` del entorno. Si falta alguna variable obligatoria, el bridge termina al arrancar y las lista todas.
 
@@ -121,9 +125,25 @@ Las variables `INFLUX_*` solo se aplican en el primer arranque (ver [troubleshoo
 
 | Servicio | Puerto | Accesible desde |
 |---|---|---|
-| Mosquitto | `1883` | Red local (lo usan los ESP32) |
-| Grafana | `3000` | Red local |
-| InfluxDB | `8086` | Solo `localhost` |
+| Mosquitto | `1883` (`MOSQUITTO_PORT`) | Red local (lo usan los ESP32) |
+| Grafana | `3000` (`GRAFANA_PORT`) | Solo `localhost`, salvo que cambies `GRAFANA_BIND` |
+| InfluxDB | `8086` (`INFLUX_PORT`) | Solo `localhost` |
+
+Si cambias `MOSQUITTO_PORT`, pon el mismo valor en `MQTT_PORT` del `config.h` del firmware. Si cambias `GRAFANA_PORT`, úsalo en la URL del dashboard: `http://localhost:<GRAFANA_PORT>/d/esp32-climate`.
+
+### Abrir Grafana a la red local
+
+Por defecto Grafana solo acepta conexiones desde el equipo que corre Docker. Para abrirlo desde otros dispositivos de tu red, define esto en `.env` y aplícalo:
+
+```bash
+GRAFANA_BIND=0.0.0.0
+```
+
+```bash
+docker compose up -d --wait
+```
+
+Luego abre `http://<ip-del-equipo>:3000/d/esp32-climate`, donde `<ip-del-equipo>` es la misma IP local que usas como `MQTT_HOST`. Antes, usa una `GRAFANA_ADMIN_PASSWORD` robusta, y no expongas este puerto a internet. Para permitir solo una interfaz, usa su IP en lugar de `0.0.0.0`.
 
 ## Limitaciones
 
