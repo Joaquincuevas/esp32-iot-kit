@@ -12,9 +12,10 @@ services:
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/entrypoint.sh:/entrypoint.sh:ro
+      - ./mosquitto/healthcheck.sh:/healthcheck.sh:ro
       - mosquitto-data:/mosquitto/data
     healthcheck:
-      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -u \"$$MQTT_USER\" -P \"$$MQTT_PASSWORD\" -t _healthcheck -n -q 1"]
+      test: ["CMD", "sh", "/healthcheck.sh"]
       interval: 10s
       timeout: 5s
       retries: 3
