@@ -20,6 +20,9 @@ cd firmware && pio run
 cd bridge && pip install -r requirements.txt pytest && pytest -q
 # or without a local Python 3.12:
 docker run --rm -v "$PWD/bridge:/app" -w /app python:3.12 sh -c "pip install -r requirements.txt pytest && pytest -q"
+# Bridge against the real Mosquitto from the stack (needs .env with a real MQTT_PASSWORD)
+docker compose up -d mosquitto
+(set -a && . ./.env && cd bridge && MQTT_HOST=localhost pytest -q test_integration.py)
 
 # Full stack
 cp .env.example .env && docker compose config -q   # validates without starting anything
@@ -34,7 +37,7 @@ docker compose up -d
 3. If you change the MQTT message format, update `parse_message` in the bridge, its tests and the README.
 4. If you change configuration, update `config.example.h` or `.env.example` and the README table.
 5. Add an entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
-6. CI (`pio run`, `pytest`, `docker compose config` and the Mosquitto shell test) must pass.
+6. CI (`pio run`, `pytest`, the bridge integration test against Mosquitto, `docker compose config` and the Mosquitto shell test) must pass.
 
 ## Style
 

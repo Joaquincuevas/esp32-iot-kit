@@ -139,6 +139,17 @@ class Bridge:
         log.info("%s temperature=%.2f humidity=%.2f ts=%d", r["device_id"], r["temperature"], r["humidity"], r["ts"])
 
 
+def create_mqtt_client(config, handlers, client_id="esp32-iot-kit-bridge"):
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
+    client.username_pw_set(config["MQTT_USER"], config["MQTT_PASSWORD"])
+    client.on_connect = handlers.on_connect
+    client.on_subscribe = handlers.on_subscribe
+    client.on_disconnect = handlers.on_disconnect
+    client.on_message = handlers.on_message
+    client.reconnect_delay_set(min_delay=1, max_delay=60)
+    return client
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -159,15 +170,7 @@ def main():
         error_callback=lambda conf, data, err: log.error("InfluxDB write failed: %s", err),
         retry_callback=lambda conf, data, err: log.warning("InfluxDB write retry: %s", err),
     )
-    handlers = Bridge(write_api, config["INFLUX_BUCKET"], ready_file)
-
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="esp32-iot-kit-bridge")
-    client.username_pw_set(config["MQTT_USER"], config["MQTT_PASSWORD"])
-    client.on_connect = handlers.on_connect
-    client.on_subscribe = handlers.on_subscribe
-    client.on_disconnect = handlers.on_disconnect
-    client.on_message = handlers.on_message
-    client.reconnect_delay_set(min_delay=1, max_delay=60)
+    client = create_mqtt_client(config, Bridge(write_api, config["INFLUX_BUCKET"], ready_file))
 
     signal.signal(signal.SIGTERM, lambda *_: client.disconnect())
 

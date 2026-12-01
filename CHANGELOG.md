@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - A [Code of Conduct](CODE_OF_CONDUCT.md) with a private reporting contact.
+- Bridge integration test against the real Mosquitto from the stack (delivery, dropped messages, re-subscribing after a disconnect, refused credentials), run in CI.
 
 ## [0.1.1] - 2026-11-24
 
