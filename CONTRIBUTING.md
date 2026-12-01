@@ -6,6 +6,7 @@ Thanks for your interest. This template prioritizes being **clear and easy to us
 
 ## Before you start
 
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 - For bugs, open an issue with: board, repo version, serial log (`pio device monitor`) and/or `docker compose logs bridge`. **Remove passwords and tokens** before pasting logs.
 - For new features, open an issue first to discuss it; check the [Roadmap](README.md#roadmap).
 

@@ -145,6 +145,7 @@ The most common issues (serial port, 5 GHz WiFi, MQTT credentials, NTP not synce
 ## Contributing
 
 Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the environment and run the tests.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
