@@ -11,6 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Un [código de conducta](../../CODE_OF_CONDUCT.md) con un contacto para reportes privados.
 - Test de integración del bridge contra el Mosquitto real del stack (entrega, mensajes descartados, re-suscripción tras una desconexión, credenciales rechazadas), ejecutado en CI.
+- Una [política de seguridad](../../SECURITY.md) con las versiones soportadas y cómo reportar vulnerabilidades en privado.
 
 ## [0.1.1] - 2026-11-24
 
