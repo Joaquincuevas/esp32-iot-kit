@@ -22,9 +22,9 @@ Requires an ESP32 DevKit with a DHT22 sensor ([wiring](#required-hardware)), Doc
    ```bash
    cp .env.example .env
    ```
-3. Start Mosquitto, InfluxDB, Grafana and the bridge:
+3. Start Mosquitto, InfluxDB, Grafana and the bridge, and wait until they are healthy:
    ```bash
-   docker compose up -d
+   docker compose up -d --wait
    ```
 4. Create the firmware config and fill in WiFi, `MQTT_HOST` (your machine's IP on the local network) and the MQTT credentials from `.env`:
    ```bash

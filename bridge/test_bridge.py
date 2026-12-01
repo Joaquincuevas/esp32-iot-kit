@@ -160,6 +160,24 @@ def test_unexpected_disconnect_is_logged(handlers, caplog):
     assert "reconnecting" in caplog.text
 
 
+def test_readiness_follows_mqtt_subscription(tmp_path):
+    ready_file = tmp_path / "bridge-ready"
+    handlers = Bridge(FakeWriteApi(), "telemetry", ready_file)
+    client = FakeClient()
+
+    handlers.on_connect(client, None, None, Reason(False), None)
+    assert not ready_file.exists()
+    handlers.on_subscribe(client, None, 1, [Reason(True)], None)
+    assert not ready_file.exists()
+    handlers.on_subscribe(client, None, 2, [Reason(False)], None)
+    assert ready_file.is_file()
+    handlers.on_disconnect(client, None, None, 7, None)
+    assert not ready_file.exists()
+    handlers.on_connect(client, None, None, Reason(False), None)
+    handlers.on_subscribe(client, None, 3, [Reason(False)], None)
+    assert ready_file.is_file()
+
+
 def test_valid_message_is_written(handlers):
     msg = SimpleNamespace(topic=TOPIC, payload=b'{"temperature":23.4,"humidity":45.1,"ts":1762170000}')
     handlers.on_message(None, None, msg)
