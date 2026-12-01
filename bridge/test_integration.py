@@ -1,4 +1,8 @@
-"""Bridge against a real Mosquitto broker; skipped unless MQTT_HOST is set (see CONTRIBUTING.md)."""
+"""Bridge against a real Mosquitto broker; skipped unless MQTT_HOST is set.
+
+Point it at a throwaway broker as CONTRIBUTING.md shows: a running bridge on the same broker would write the
+test readings to InfluxDB.
+"""
 
 import os
 import socket
