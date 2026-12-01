@@ -20,9 +20,11 @@ cd firmware && pio run
 cd bridge && pip install -r requirements.txt pytest && pytest -q
 # or without a local Python 3.12:
 docker run --rm -v "$PWD/bridge:/app" -w /app python:3.12 sh -c "pip install -r requirements.txt pytest && pytest -q"
-# Bridge against the real Mosquitto from the stack (needs .env with a real MQTT_PASSWORD)
-docker compose up -d mosquitto
-(set -a && . ./.env && cd bridge && MQTT_HOST=localhost pytest -q test_integration.py)
+# Bridge against a real Mosquitto (needs .env with a real MQTT_PASSWORD). It uses a throwaway
+# broker on port 18830 so test readings never reach a stack you have running.
+docker compose -p esp32-iot-kit-test run -d --rm --name esp32-iot-kit-test-broker -p 18830:1883 mosquitto
+(set -a && . ./.env && cd bridge && MQTT_HOST=localhost MQTT_PORT=18830 pytest -q test_integration.py)
+docker stop esp32-iot-kit-test-broker && docker compose -p esp32-iot-kit-test down -v
 
 # Full stack
 cp .env.example .env && docker compose config -q   # validates without starting anything
