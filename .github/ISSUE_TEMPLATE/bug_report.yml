@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a problem with the firmware, bridge, Docker stack, or documentation.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Before opening an issue, please check the [Troubleshooting guide](https://github.com/joaquincuevas/esp32-iot-kit/blob/main/docs/troubleshooting.md).
+
+        **Important:** Remove all passwords, WiFi credentials, and tokens before pasting logs or config snippets.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the kit is affected?
+      options:
+        - Firmware (ESP32 / PlatformIO)
+        - Bridge (Python)
+        - Docker stack (Mosquitto / InfluxDB / Grafana)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue, what you expected to happen, and steps to reproduce it.
+      placeholder: |
+        1. Ran `docker compose up -d`
+        2. Flashed the ESP32 with `pio run -t upload`
+        3. Observed ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release tag or output of `git rev-parse --short HEAD`.
+      placeholder: "v0.1.1"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Hardware and environment
+      description: Board model, sensor, OS, Docker Compose version, or PlatformIO version (if relevant).
+      placeholder: "ESP32-WROOM-32, DHT22 module, Ubuntu 24.04, Docker Compose v2.29"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste serial output (`pio device monitor`) and/or server logs (`docker compose logs bridge mosquitto`). Redact all secrets first.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed all passwords, WiFi credentials, and tokens from the logs and text above.
+          required: true
+        - label: I checked `docs/troubleshooting.md` for this issue.
+          required: false

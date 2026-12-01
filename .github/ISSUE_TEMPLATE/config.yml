@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/joaquincuevas/esp32-iot-kit/blob/main/docs/troubleshooting.md
+    about: Check common serial, WiFi, MQTT, NTP, and Grafana issues before opening a bug report.
+  - name: Contributing guide
+    url: https://github.com/joaquincuevas/esp32-iot-kit/blob/main/CONTRIBUTING.md
+    about: Read how to set up the development environment, run tests, and submit pull requests.

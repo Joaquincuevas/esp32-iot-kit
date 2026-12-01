@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an improvement, new sensor, or capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Please check the [Roadmap](https://github.com/joaquincuevas/esp32-iot-kit#roadmap) first. This project prioritizes staying simple, clear, and easy to run.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the kit does this proposal touch?
+      options:
+        - Firmware (ESP32 / PlatformIO)
+        - Bridge (Python)
+        - Docker stack / Grafana
+        - Documentation
+        - CI / Tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to accomplish, and what makes it difficult today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should this work while keeping setup and maintenance simple?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or alternative designs you considered (optional).
+    validations:
+      required: false
