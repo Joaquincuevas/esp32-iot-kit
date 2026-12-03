@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - The Roadmap in the README links each planned milestone to its issue (#25, #26, #27), adds the YAML sensor catalog (building on #17 and #22) and lists alerts and anomalies, deep sleep, offline buffer and signed OTA as future milestones.
+- The [hardware guide](docs/hardware.md) no longer gives a release for deep sleep; it points to the roadmap.
 
 ## [0.1.1] - 2026-11-24
 

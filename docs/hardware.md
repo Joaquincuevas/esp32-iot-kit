@@ -47,7 +47,7 @@ ESP32 GND ─────────────── DHT22 pin 4 (GND)
 - The ESP32 is powered over USB (5 V); its regulator provides 3.3 V on the `3V3` pin.
 - The DHT22 works from 3.3 V to 6 V and draws ~1.5 mA while measuring. Power it from `3V3` so the DATA signal stays at 3.3 V, the ESP32's logic level. **Do not use 5 V with the DATA pin connected directly to the ESP32.**
 - At 3.3 V keep the sensor cable short (< 1 m). For longer distances, use shielded cable or lower the pull-up resistor to 4.7 kΩ.
-- For permanent use a 5 V / 1 A USB charger is enough. The board's average consumption with WiFi active is around 80–120 mA (deep sleep arrives in v0.2).
+- For permanent use a 5 V / 1 A USB charger is enough. The board's average consumption with WiFi active is around 80–120 mA (deep sleep is on the roadmap).
 
 ## If you change the pin
 
