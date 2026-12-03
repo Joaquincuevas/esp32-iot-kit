@@ -22,7 +22,7 @@ services:
       start_period: 10s
 
   influxdb:
-    image: influxdb:2.7.12
+    image: influxdb:2.10.1
     restart: unless-stopped
     ports:
       - "127.0.0.1:${INFLUX_PORT:-8086}:8086"
