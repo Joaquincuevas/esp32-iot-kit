@@ -16,6 +16,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Changed
 
 - El Roadmap del README enlaza cada hito planificado con su issue (#25, #26, #27), añade el catálogo de sensores en YAML (a partir de #17 y #22) y lista alertas y anomalías, deep sleep, buffer offline y OTA firmado como hitos futuros.
+- La [guía de hardware](hardware.md) ya no asigna una versión al deep sleep; remite al roadmap.
 
 ## [0.1.1] - 2026-11-24
 

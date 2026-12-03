@@ -47,7 +47,7 @@ ESP32 GND ─────────────── DHT22 pin 4 (GND)
 - El ESP32 se alimenta por USB (5 V); su regulador entrega 3,3 V en el pin `3V3`.
 - El DHT22 funciona entre 3,3 V y 6 V y consume ~1,5 mA midiendo. Aliméntalo desde `3V3` para que la señal DATA quede a 3,3 V, que es el nivel lógico del ESP32. **No uses 5 V con el pin DATA conectado directo al ESP32.**
 - A 3,3 V mantén el cable del sensor corto (< 1 m). Para distancias mayores, usa cable apantallado o baja la resistencia pull-up a 4,7 kΩ.
-- Para uso permanente basta un cargador USB de 5 V / 1 A. El consumo medio de la placa con WiFi activo ronda los 80–120 mA (el modo deep sleep llega en v0.2).
+- Para uso permanente basta un cargador USB de 5 V / 1 A. El consumo medio de la placa con WiFi activo ronda los 80–120 mA (el modo deep sleep está en el roadmap).
 
 ## Si cambias de pin
 
