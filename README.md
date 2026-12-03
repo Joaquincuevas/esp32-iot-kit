@@ -139,8 +139,19 @@ The most common issues (serial port, 5 GHz WiFi, MQTT credentials, NTP not synce
 
 ## Roadmap
 
-- **v0.2:** captive portal provisioning for WiFi and MQTT (no recompiling) and deep sleep for battery operation.
-- **v0.3:** signed OTA updates.
+Planned, each tracked in an issue:
+
+- Flash the firmware from the browser with Web Serial ([#25](https://github.com/Joaquincuevas/esp32-iot-kit/issues/25)).
+- Captive portal for WiFi and broker setup, without recompiling ([#26](https://github.com/Joaquincuevas/esp32-iot-kit/issues/26)).
+- Automatic device discovery in the dashboard ([#27](https://github.com/Joaquincuevas/esp32-iot-kit/issues/27)).
+- YAML sensor catalog (DHT22, BME280, DS18B20, soil moisture, PIR) that generates firmware and Grafana panels. The DS18B20 ([#17](https://github.com/Joaquincuevas/esp32-iot-kit/issues/17)) and BME280 ([#22](https://github.com/Joaquincuevas/esp32-iot-kit/issues/22)) driver work comes first and will be ported to the catalog.
+
+Future, no issue yet:
+
+- Alerts and anomaly detection.
+- Deep sleep for battery operation.
+- Offline buffer that keeps readings while WiFi or MQTT is down.
+- Signed OTA updates.
 
 ## Contributing
 

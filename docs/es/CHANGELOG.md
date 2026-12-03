@@ -13,6 +13,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Test de integración del bridge contra el Mosquitto real del stack (entrega, mensajes descartados, re-suscripción tras una desconexión, credenciales rechazadas), ejecutado en CI.
 - Una [política de seguridad](../../SECURITY.md) con las versiones soportadas y cómo reportar vulnerabilidades en privado.
 
+### Changed
+
+- El Roadmap del README enlaza cada hito planificado con su issue (#25, #26, #27), añade el catálogo de sensores en YAML (a partir de #17 y #22) y lista alertas y anomalías, deep sleep, buffer offline y OTA firmado como hitos futuros.
+
 ## [0.1.1] - 2026-11-24
 
 ### Added
