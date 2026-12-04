@@ -1,0 +1,25 @@
+name: Welcome
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    steps:
+      # Only posts a comment; it never checks out or runs code from the PR.
+      - uses: actions/first-interaction@v3
+        with:
+          issue_message: |
+            Thanks for opening your first issue in esp32-iot-kit, @${{ github.actor }}! 👋
+            A maintainer usually replies within 48 hours. Meanwhile, the [contributing guide](https://github.com/Joaquincuevas/esp32-iot-kit/blob/main/CONTRIBUTING.md) explains how issues are triaged, and the [good first issues](https://github.com/Joaquincuevas/esp32-iot-kit/labels/good%20first%20issue) are the fastest way to a first PR.
+          pr_message: |
+            Thanks for your first pull request to esp32-iot-kit, @${{ github.actor }}! 🎉
+            A maintainer will review it within 48 hours. Please check the [contributing guide](https://github.com/Joaquincuevas/esp32-iot-kit/blob/main/CONTRIBUTING.md) (tests, commit style, `Closes #N`). Once it's merged you'll be added to the contributors table in the README.
