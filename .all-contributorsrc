@@ -1,0 +1,33 @@
+{
+  "projectName": "esp32-iot-kit",
+  "projectOwner": "Joaquincuevas",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md",
+    "docs/README.es.md"
+  ],
+  "imageSize": 80,
+  "commit": false,
+  "commitType": "docs",
+  "commitConvention": "angular",
+  "contributorsPerLine": 7,
+  "linkToUsage": false,
+  "contributors": [
+    {
+      "login": "Joaquincuevas",
+      "name": "Joaquín Cuevas",
+      "avatar_url": "https://avatars.githubusercontent.com/u/104908303?v=4",
+      "profile": "https://github.com/Joaquincuevas",
+      "contributions": [
+        "code",
+        "example",
+        "infra",
+        "doc",
+        "test",
+        "maintenance",
+        "translation"
+      ]
+    }
+  ]
+}
