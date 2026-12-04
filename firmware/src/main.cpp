@@ -4,7 +4,9 @@
 #include <DHT.h>
 #include <time.h>
 
-#ifdef USE_EXAMPLE_CONFIG
+#if defined(USE_WOKWI_CONFIG)
+#include "config.wokwi.h"
+#elif defined(USE_EXAMPLE_CONFIG)
 #warning "include/config.h not found: building with config.example.h placeholders"
 #include "config.example.h"
 #else
@@ -29,11 +31,13 @@ struct Backoff {
 };
 
 // True while config.h still has the placeholders from config.example.h (or empty credentials).
+// An empty WIFI_PASSWORD is allowed: open networks (and the Wokwi simulator's "Wokwi-GUEST") have none.
 static bool configIsPlaceholder() {
   const char *placeholders[] = {"your-wifi-ssid", "your-wifi-password", "your-mqtt-user", "your-mqtt-password"};
   const char *values[] = {WIFI_SSID, WIFI_PASSWORD, MQTT_USER, MQTT_PASSWORD};
+  const bool mayBeEmpty[] = {false, true, false, false};
   for (size_t i = 0; i < 4; i++) {
-    if (values[i][0] == '\0' || strcmp(values[i], placeholders[i]) == 0) return true;
+    if ((values[i][0] == '\0' && !mayBeEmpty[i]) || strcmp(values[i], placeholders[i]) == 0) return true;
   }
   return false;
 }
