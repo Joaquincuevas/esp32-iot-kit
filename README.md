@@ -7,8 +7,26 @@ Ready-to-use IoT template: an ESP32 with a DHT22 publishes temperature and humid
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/joaquincuevas/esp32-iot-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/joaquincuevas/esp32-iot-kit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/joaquincuevas/esp32-iot-kit)](https://github.com/joaquincuevas/esp32-iot-kit/releases)
+[![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/esp32-iot-kit/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/esp32-iot-kit/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ![Grafana dashboard with temperature and humidity panels](docs/img/dashboard.png)
+
+## Contribute
+
+You don't need an ESP32 to help: `make test` builds the firmware (and a [Wokwi](https://wokwi.com) simulator build)
+and runs the bridge tests on any machine. Firmware, bridge, Grafana, docs, translations and photos of your build all
+count, and every contributor is listed [below](#contributors).
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/esp32-iot-kit/labels/good%20first%20issue), each with the
+  files to touch, acceptance criteria and a hint
+- ⚡ [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/esp32-iot-kit?quickstart=1):
+  PlatformIO, Docker and the tests ready on startup
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [Discussions](https://github.com/Joaquincuevas/esp32-iot-kit/discussions)
 
 ## Quick start
 
@@ -166,12 +184,15 @@ Planned, each tracked in an issue:
 - Automatic device discovery in the dashboard ([#27](https://github.com/Joaquincuevas/esp32-iot-kit/issues/27)).
 - YAML sensor catalog (DHT22, BME280, DS18B20, soil moisture, PIR) that generates firmware and Grafana panels. The DS18B20 ([#17](https://github.com/Joaquincuevas/esp32-iot-kit/issues/17)) and BME280 ([#22](https://github.com/Joaquincuevas/esp32-iot-kit/issues/22)) driver work comes first and will be ported to the catalog.
 
-Future, no issue yet:
+Larger items, open for design discussion:
 
-- Alerts and anomaly detection.
-- Deep sleep for battery operation.
-- Offline buffer that keeps readings while WiFi or MQTT is down.
-- Signed OTA updates.
+- Home Assistant MQTT discovery ([#45](https://github.com/Joaquincuevas/esp32-iot-kit/issues/45)).
+- Alerts and anomaly detection ([#44](https://github.com/Joaquincuevas/esp32-iot-kit/issues/44)).
+- Deep sleep for battery operation ([#41](https://github.com/Joaquincuevas/esp32-iot-kit/issues/41)).
+- Offline buffer that keeps readings while WiFi or MQTT is down ([#42](https://github.com/Joaquincuevas/esp32-iot-kit/issues/42)).
+- Signed OTA updates ([#43](https://github.com/Joaquincuevas/esp32-iot-kit/issues/43)).
+
+The full plan is in [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 
@@ -179,6 +200,31 @@ Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up th
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+## Contributors
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/esp32-iot-kit/commits?author=Joaquincuevas" title="Code">💻</a> <a href="#example-Joaquincuevas" title="Examples">💡</a> <a href="#infra-Joaquincuevas" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="https://github.com/Joaquincuevas/esp32-iot-kit/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="https://github.com/Joaquincuevas/esp32-iot-kit/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#translation-Joaquincuevas" title="Translation">🌍</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## Sibling projects
+
+- [**ridgehop**](https://github.com/Joaquincuevas/ridgehop): an MCP server that tells AI agents whether a LoRa /
+  Meshtastic link will reach over real terrain, and where to put a repeater.
+- [**clarent**](https://github.com/Joaquincuevas/clarent): classic decision and engineering methods (CIA's ACH,
+  Kepner-Tregoe, TRIZ, control charts) as tools that compute, for developers and AI agents.
 
 ## License
 

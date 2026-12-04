@@ -9,6 +9,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- Build para el simulador Wokwi (`pio run -e wokwi`, `firmware/diagram.json`, `firmware/wokwi.toml`) y un job de CI que
+  corre la simulación (DHT22 → WiFi → publicación MQTT) cuando existe el secret `WOKWI_CLI_TOKEN`.
+- `make test`: un solo comando que compila el firmware, corre las pruebas del bridge y valida la configuración de compose.
+- Devcontainer / Codespaces con PlatformIO, Docker y las pruebas listas; un camino de cero al primer PR y la
+  arquitectura en una página en CONTRIBUTING; ROADMAP; mensaje de bienvenida para quien contribuye por primera vez;
+  tabla de all-contributors; guías de triage y mantención con un script de reporte semanal.
 - Un [código de conducta](../../CODE_OF_CONDUCT.md) con un contacto para reportes privados.
 - Test de integración del bridge contra el Mosquitto real del stack (entrega, mensajes descartados, re-suscripción tras una desconexión, credenciales rechazadas), ejecutado en CI.
 - Una [política de seguridad](../../SECURITY.md) con las versiones soportadas y cómo reportar vulnerabilidades en privado.
@@ -16,6 +22,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Changed
 
+- El firmware acepta un `WIFI_PASSWORD` vacío, para redes abiertas (las demás credenciales siguen siendo obligatorias).
 - El Roadmap del README enlaza cada hito planificado con su issue (#25, #26, #27), añade el catálogo de sensores en YAML (a partir de #17 y #22) y lista alertas y anomalías, deep sleep, buffer offline y OTA firmado como hitos futuros.
 - La [guía de hardware](hardware.md) ya no asigna una versión al deep sleep; remite al roadmap.
 - Grafana se publica en `127.0.0.1` por defecto; define `GRAFANA_BIND=0.0.0.0` para abrirlo a la red local.

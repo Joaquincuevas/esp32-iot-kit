@@ -1,0 +1,16 @@
+# Categories for GitHub's auto-generated release notes. GitHub also adds a "New Contributors" section on its own.
+changelog:
+  exclude:
+    labels: [ignore-for-release]
+    authors: [dependabot]
+  categories:
+    - title: New features
+      labels: [enhancement, new-method]
+    - title: Fixes
+      labels: [bug]
+    - title: Docs, translations and examples
+      labels: [documentation, area/docs, area/i18n]
+    - title: Field data
+      labels: [field-data]
+    - title: Other changes
+      labels: ["*"]

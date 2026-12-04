@@ -4,6 +4,53 @@
 
 Thanks for your interest. This template prioritizes being **clear and easy to use**: a change that makes it harder to understand needs a very good reason.
 
+## From zero to your first PR (~15 minutes, no ESP32 needed)
+
+1. **Pick an issue** from the [good first issues](https://github.com/Joaquincuevas/esp32-iot-kit/labels/good%20first%20issue)
+   and comment to claim it. Each lists the files to touch, acceptance criteria and a hint.
+2. **Get an environment.** Either:
+   - [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/esp32-iot-kit?quickstart=1):
+     the devcontainer installs PlatformIO, the bridge dependencies and Docker, then runs `make test`; or
+   - locally: Python 3.12, Docker, and PlatformIO (`pip install platformio`; the Makefile falls back to
+     `uvx --from platformio pio` if you have [uv](https://docs.astral.sh/uv/) instead).
+3. **One command for the checks:**
+   ```bash
+   make test   # firmware build (real board + Wokwi simulator), bridge unit tests, compose config
+   make help   # the other targets: integration, stack, wokwi
+   ```
+4. **Change, test, commit** on a branch (`git switch -c fix/short-name`); add an `Unreleased` line to the CHANGELOG.
+5. **Open the PR** with `Closes #N`. You'll get a first review within 48 hours.
+
+Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/esp32-iot-kit/discussions/categories/q-a).
+
+## Architecture in one page
+
+```
+ESP32 (firmware/)                         Docker Compose (compose.yaml, infra/)
+┌───────────────────────────┐   MQTT     ┌──────────────┐  paho   ┌────────────────┐  line protocol  ┌──────────┐
+│ main.cpp                  │ ─────────▶ │ Mosquitto    │ ──────▶ │ bridge.py      │ ──────────────▶ │ InfluxDB │
+│  DHT22 read every         │ devices/   │ password auth│         │ parse_message: │                 │ bucket   │
+│  READ_INTERVAL_MS         │ <id>/      │ (infra/      │         │ validates JSON │                 └────┬─────┘
+│  WiFi/MQTT backoff        │ telemetry  │  mosquitto)  │         │ and ranges     │                      │ Flux
+│  NTP timestamps           │            └──────────────┘         └────────────────┘                 ┌────▼─────┐
+│ config.h (or .example /   │                                                                         │ Grafana  │
+│  .wokwi for the simulator)│                                                                         │ dashboard│
+└───────────────────────────┘                                                                         └──────────┘
+```
+
+| Part | Files | Tests |
+|---|---|---|
+| Firmware | `firmware/src/main.cpp`, `firmware/include/config*.h`, `platformio.ini` (envs `esp32dev`, `wokwi`) | builds in CI; simulated in Wokwi when the token is set |
+| Message format | `devices/<DEVICE_ID>/telemetry`, JSON `{"temperature", "humidity", "ts"?}` | `bridge/test_bridge.py` |
+| Bridge | `bridge/bridge.py` (config from env, validation, write to InfluxDB) | `bridge/test_bridge.py`, `test_integration.py` |
+| Broker | `infra/mosquitto/` (entrypoint creates users from `.env`, refuses `change-me-*`) | `infra/mosquitto/test_entrypoint.sh` |
+| Dashboards | `infra/grafana/` (provisioned datasource and dashboard JSON) | loads on `docker compose up` |
+
+**Simulator.** `firmware/diagram.json` + `wokwi.toml` run the firmware in [Wokwi](https://wokwi.com) with a virtual DHT22,
+the open `Wokwi-GUEST` WiFi and the public `test.mosquitto.org` broker (`include/config.wokwi.h`). Locally: build with
+`make wokwi` and open `diagram.json` with the Wokwi VS Code extension. In CI the `wokwi` job runs it when the
+`WOKWI_CLI_TOKEN` secret is set (maintainer setting; fork PRs skip it).
+
 ## Before you start
 
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
@@ -39,7 +86,7 @@ docker compose up -d
 3. If you change the MQTT message format, update `parse_message` in the bridge, its tests and the README.
 4. If you change configuration, update `config.example.h` or `.env.example` and the README table.
 5. Add an entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
-6. CI (`pio run`, `pytest`, the bridge integration test against Mosquitto, `docker compose config` and the Mosquitto shell test) must pass.
+6. CI (`pio run` for every env, `pytest`, the bridge integration test against Mosquitto, `docker compose config`, the Mosquitto shell test and, when configured, the Wokwi simulation) must pass.
 
 ## Style
 
