@@ -21,6 +21,38 @@ jobs:
       - run: pio run
         working-directory: firmware
 
+  # Runs the firmware in the Wokwi simulator: DHT22 reading -> WiFi -> MQTT publish to the public test broker.
+  # Needs the WOKWI_CLI_TOKEN repository secret (free at https://wokwi.com/dashboard/ci); skipped without it,
+  # including on fork PRs, which never get secrets.
+  wokwi:
+    runs-on: ubuntu-latest
+    env:
+      WOKWI_CLI_TOKEN: ${{ secrets.WOKWI_CLI_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - run: pio run -e wokwi
+        working-directory: firmware
+      - name: Simulate in Wokwi
+        if: env.WOKWI_CLI_TOKEN != ''
+        uses: wokwi/wokwi-ci-action@v1
+        with:
+          token: ${{ secrets.WOKWI_CLI_TOKEN }}
+          path: firmware
+          timeout: 90000
+          expect_text: "[mqtt] published"
+          fail_text: "[config]"
+      - name: Simulation skipped
+        if: env.WOKWI_CLI_TOKEN == ''
+        run: echo "::notice::WOKWI_CLI_TOKEN is not set, so only the simulator build ran. See CONTRIBUTING.md."
+
   bridge:
     runs-on: ubuntu-latest
     steps:
