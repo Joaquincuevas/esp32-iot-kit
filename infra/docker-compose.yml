@@ -43,7 +43,7 @@ services:
       start_period: 30s
 
   grafana:
-    image: grafana/grafana:12.2.1
+    image: grafana/grafana:13.3.2
     restart: unless-stopped
     ports:
       - "${GRAFANA_BIND:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
