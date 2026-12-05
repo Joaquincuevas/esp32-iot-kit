@@ -86,7 +86,14 @@ def load_config(environ):
         )
     config = {name: environ[name] for name in REQUIRED_ENV}
     raw_level = (environ.get("LOG_LEVEL") or "INFO").upper()
-    level = logging.getLevelNamesMapping().get(raw_level)
+    levels = {
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "ERROR": logging.ERROR,
+        "CRITICAL": logging.CRITICAL,
+    }
+    level = levels.get(raw_level)
     if level is None:
         raise ConfigError(
             f"LOG_LEVEL must be one of DEBUG, INFO, WARNING, ERROR, CRITICAL, got {raw_level!r}"
