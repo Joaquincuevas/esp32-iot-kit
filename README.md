@@ -120,6 +120,7 @@ Bare-sensor wiring diagram, power and calibration: [docs/hardware.md](docs/hardw
 | `INFLUX_PORT` | Host port published for InfluxDB, on `127.0.0.1` only (optional) | `8086` |
 | `GRAFANA_PORT` | Host port published for Grafana (optional) | `3000` |
 | `GRAFANA_BIND` | Host address Grafana listens on (optional) | `127.0.0.1` |
+| `LOG_LEVEL` | Bridge log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` (optional) | `INFO` |
 
 The `INFLUX_*` variables are applied only on first start (see [troubleshooting](docs/troubleshooting.md#influxdb-rejects-the-token-after-editing-env)). The bridge can also run outside Docker, reading `MQTT_HOST`, `MQTT_PORT` (default `1883`) and `INFLUX_URL` from the environment. If any required variable is missing, the bridge exits at startup and lists all of them.
 
