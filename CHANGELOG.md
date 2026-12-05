@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Host-native unit tests for the reconnect backoff (`pio test -e native`), run in CI.
 - Wokwi simulator build (`pio run -e wokwi`, `firmware/diagram.json`, `firmware/wokwi.toml`) and a CI job that runs
   the simulation (DHT22 → WiFi → MQTT publish) when the `WOKWI_CLI_TOKEN` secret is set.
 - `make test`: one command that builds the firmware, runs the bridge tests and validates the compose config.
