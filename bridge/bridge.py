@@ -85,6 +85,20 @@ def load_config(environ):
             + ". Set real ones in .env (for example with: openssl rand -hex 24)."
         )
     config = {name: environ[name] for name in REQUIRED_ENV}
+    raw_level = (environ.get("LOG_LEVEL") or "INFO").upper()
+    levels = {
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "ERROR": logging.ERROR,
+        "CRITICAL": logging.CRITICAL,
+    }
+    level = levels.get(raw_level)
+    if level is None:
+        raise ConfigError(
+            f"LOG_LEVEL must be one of DEBUG, INFO, WARNING, ERROR, CRITICAL, got {raw_level!r}"
+        )
+    config["LOG_LEVEL"] = level
     raw_port = environ.get("MQTT_PORT") or "1883"
     try:
         config["MQTT_PORT"] = int(raw_port)
@@ -151,8 +165,6 @@ def create_mqtt_client(config, handlers, client_id="esp32-iot-kit-bridge"):
 
 
 def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-
     ready_path = os.environ.get("BRIDGE_READY_FILE")
     ready_file = Path(ready_path) if ready_path else None
     if ready_file is not None:
@@ -162,6 +174,7 @@ def main():
         config = load_config(os.environ)
     except ConfigError as e:
         sys.exit(str(e))
+    logging.basicConfig(level=config["LOG_LEVEL"], format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     influx = InfluxDBClient(url=config["INFLUX_URL"], token=config["INFLUX_TOKEN"], org=config["INFLUX_ORG"])
     # Batching mode retries failed writes with backoff, so a short InfluxDB outage loses nothing.

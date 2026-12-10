@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Bridge: configurable log level via `LOG_LEVEL` (default `INFO`); an unknown level exits at startup naming the valid values.
 - Host-native unit tests for the reconnect backoff (`pio test -e native`), run in CI.
 - Wokwi simulator build (`pio run -e wokwi`, `firmware/diagram.json`, `firmware/wokwi.toml`) and a CI job that runs
   the simulation (DHT22 → WiFi → MQTT publish) when the `WOKWI_CLI_TOKEN` secret is set.

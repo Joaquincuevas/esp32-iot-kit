@@ -80,6 +80,7 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
       INFLUX_BUCKET: ${INFLUX_BUCKET}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BRIDGE_READY_FILE: /tmp/esp32-iot-kit-bridge-ready
     depends_on:
       mosquitto:

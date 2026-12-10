@@ -101,6 +101,24 @@ def test_config_reports_every_example_value():
     assert "MQTT_PASSWORD" in str(exc.value) and "INFLUX_TOKEN" in str(exc.value)
 
 
+def test_config_defaults_log_level_to_info():
+    import logging
+
+    assert load_config(FULL_ENV)["LOG_LEVEL"] == logging.INFO
+
+
+def test_config_reads_log_level_case_insensitively():
+    import logging
+
+    assert load_config({**FULL_ENV, "LOG_LEVEL": "debug"})["LOG_LEVEL"] == logging.DEBUG
+    assert load_config({**FULL_ENV, "LOG_LEVEL": "WARNING"})["LOG_LEVEL"] == logging.WARNING
+
+
+def test_config_rejects_bad_log_level():
+    with pytest.raises(ConfigError, match="LOG_LEVEL"):
+        load_config({**FULL_ENV, "LOG_LEVEL": "verbose"})
+
+
 def test_config_rejects_bad_port():
     with pytest.raises(ConfigError, match="MQTT_PORT"):
         load_config({**FULL_ENV, "MQTT_PORT": "abc"})
