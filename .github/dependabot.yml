@@ -29,6 +29,12 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    ignore:
+      # The bridge targets Python 3.12 (Dockerfile, CI, CONTRIBUTING); only take patch updates of the base image.
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "docker-compose"
     directory: "/infra"
