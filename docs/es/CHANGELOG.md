@@ -22,6 +22,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Changed
 
+- Dependabot ya no propone saltos menores ni mayores de Python para la imagen del bridge, que se mantiene en Python 3.12.
 - El firmware acepta un `WIFI_PASSWORD` vacío, para redes abiertas (las demás credenciales siguen siendo obligatorias).
 - El Roadmap del README enlaza cada hito planificado con su issue (#25, #26, #27), añade el catálogo de sensores en YAML (a partir de #17 y #22) y lista alertas y anomalías, deep sleep, buffer offline y OTA firmado como hitos futuros.
 - La [guía de hardware](hardware.md) ya no asigna una versión al deep sleep; remite al roadmap.
