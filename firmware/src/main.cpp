@@ -4,6 +4,8 @@
 #include <DHT.h>
 #include <time.h>
 
+#include "backoff.h"
+
 #if defined(USE_WOKWI_CONFIG)
 #include "config.wokwi.h"
 #elif defined(USE_EXAMPLE_CONFIG)
@@ -16,19 +18,6 @@
 static const char TOPIC[] = "devices/" DEVICE_ID "/telemetry";
 static const uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 static const time_t MIN_VALID_EPOCH = 1700000000;  // anything earlier means NTP has not synced
-
-// Exponential backoff between reconnect attempts: 1 s, 2 s, 4 s ... capped at 60 s.
-struct Backoff {
-  uint32_t waitMs = 0;
-  uint32_t lastAttempt = 0;
-
-  bool due() const { return millis() - lastAttempt >= waitMs; }
-  void failed() {
-    lastAttempt = millis();
-    waitMs = waitMs ? min<uint32_t>(waitMs * 2, 60000) : 1000;
-  }
-  void reset() { waitMs = 0; }
-};
 
 // True while config.h still has the placeholders from config.example.h (or empty credentials).
 // An empty WIFI_PASSWORD is allowed: open networks (and the Wokwi simulator's "Wokwi-GUEST") have none.
@@ -52,7 +41,7 @@ bool configInvalid = false;
 
 bool ensureWifi() {
   if (WiFi.status() == WL_CONNECTED) return true;
-  if (!wifiBackoff.due()) return false;
+  if (!wifiBackoff.due(millis())) return false;
 
   Serial.printf("[wifi] connecting to %s\n", WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -62,14 +51,14 @@ bool ensureWifi() {
     return true;
   }
   WiFi.disconnect();
-  wifiBackoff.failed();
+  wifiBackoff.failed(millis());
   Serial.printf("[wifi] failed, retry in %u ms\n", wifiBackoff.waitMs);
   return false;
 }
 
 bool ensureMqtt() {
   if (mqtt.connected()) return true;
-  if (!mqttBackoff.due()) return false;
+  if (!mqttBackoff.due(millis())) return false;
 
   Serial.printf("[mqtt] connecting to %s:%d\n", MQTT_HOST, MQTT_PORT);
   if (mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASSWORD)) {
@@ -77,7 +66,7 @@ bool ensureMqtt() {
     mqttBackoff.reset();
     return true;
   }
-  mqttBackoff.failed();
+  mqttBackoff.failed(millis());
   Serial.printf("[mqtt] failed, state=%d, retry in %u ms\n", mqtt.state(), mqttBackoff.waitMs);
   return false;
 }

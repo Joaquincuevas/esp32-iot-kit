@@ -20,6 +20,8 @@ jobs:
       - run: pip install platformio
       - run: pio run
         working-directory: firmware
+      - run: pio test -e native
+        working-directory: firmware
 
   # Runs the firmware in the Wokwi simulator: DHT22 reading -> WiFi -> MQTT publish to the public test broker.
   # Needs the WOKWI_CLI_TOKEN repository secret (free at https://wokwi.com/dashboard/ci); skipped without it,
