@@ -28,6 +28,24 @@
         "maintenance",
         "translation"
       ]
+    },
+    {
+      "login": "NginxL",
+      "name": "NginxL",
+      "avatar_url": "https://avatars.githubusercontent.com/u/8777777?v=4",
+      "profile": "https://github.com/NginxL",
+      "contributions": [
+        "test"
+      ]
+    },
+    {
+      "login": "haseemajaz",
+      "name": "Haseem Ajaz",
+      "avatar_url": "https://avatars.githubusercontent.com/u/41672065?v=4",
+      "profile": "https://github.com/haseemajaz",
+      "contributions": [
+        "code"
+      ]
     }
   ]
 }
