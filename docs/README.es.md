@@ -56,6 +56,14 @@ Necesitas un ESP32 DevKit con un sensor DHT22 ([cableado](#hardware-requerido)),
 
 Abre <http://localhost:3000/d/esp32-climate> (usuario y contraseña: `GRAFANA_ADMIN_USER`/`GRAFANA_ADMIN_PASSWORD`). La primera lectura llega al conectar.
 
+## Errores comunes
+
+- **[`... is missing - copy .env.example to .env`](es/troubleshooting.md#docker-compose-up-dice--is-missing---copy-envexample-to-env).** Compose no encuentra un valor obligatorio. Si falta `.env`, ejecuta `cp .env.example .env` en la raíz del repositorio. Completa los valores vacíos y reemplaza todos los `change-me-*`.
+- **[Mosquitto o el bridge se reinician en bucle](es/troubleshooting.md#mosquitto-o-el-bridge-no-arrancan-still-has-its-example-value).** Una contraseña o un token todavía empieza con `change-me`. Revisa `docker compose logs mosquitto bridge`, reemplaza los valores de ejemplo en `.env` y vuelve a ejecutar `docker compose up -d --wait`.
+- **`bind: address already in use` en el puerto 3000.** Otra aplicación usa el puerto de Grafana en el host. Si el 3001 está libre, pon `GRAFANA_PORT=3001` en `.env`, ejecuta `docker compose up -d --wait` y abre <http://localhost:3001/d/esp32-climate>. Consulta [Puertos](#puertos).
+- **[No aparece el puerto serie/COM o falla `pio run -t upload`](es/troubleshooting.md#el-esp32-no-aparece-como-puerto-serie--pio-run--t-upload-falla).** Si el cable solo sirve para cargar o falta el controlador USB, el sistema puede no detectar la placa. Usa un cable de datos, instala el controlador del chip USB de la placa y revisa `pio device list`. Si el puerto está ocupado, cierra el monitor serie antes de reintentar.
+- **[`[wifi] failed, retry in ... ms`](es/troubleshooting.md#wifi-no-conecta-wifi-failed-retry-in--ms).** Este ESP32 no puede conectarse a una red que solo ofrece 5 GHz. Configura `WIFI_SSID` y `WIFI_PASSWORD` en `firmware/include/config.h` para una red de 2,4 GHz y vuelve a subir el firmware.
+
 ## Arquitectura
 
 ```mermaid

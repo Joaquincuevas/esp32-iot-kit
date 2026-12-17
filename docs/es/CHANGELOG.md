@@ -9,6 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- Soluciones en ambos README para errores de configuración, credenciales de ejemplo, puertos ocupados, carga por USB y WiFi durante el inicio rápido.
 - Build para el simulador Wokwi (`pio run -e wokwi`, `firmware/diagram.json`, `firmware/wokwi.toml`) y un job de CI que
   corre la simulación (DHT22 → WiFi → publicación MQTT) cuando existe el secret `WOKWI_CLI_TOKEN`.
 - `make test`: un solo comando que compila el firmware, corre las pruebas del bridge y valida la configuración de compose.
