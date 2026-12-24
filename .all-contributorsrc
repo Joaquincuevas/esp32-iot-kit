@@ -46,6 +46,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "mahdi-taghi",
+      "name": "Mahdi Taghi",
+      "avatar_url": "https://avatars.githubusercontent.com/u/106886609?v=4",
+      "profile": "https://github.com/mahdi-taghi",
+      "contributions": [
+        "doc"
+      ]
     }
   ]
 }
