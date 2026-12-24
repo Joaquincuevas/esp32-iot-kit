@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Demo mode: `make demo` starts the whole stack with a simulated device (`demo-01`, 24 hours of history), no ESP32 needed. It creates `.env` with random passwords when there is none; `make demo-stop` stops the device. CI runs it end to end (#23).
 - Quick start fixes for missing settings, example credentials, port conflicts, USB uploads and WiFi in both READMEs.
 - Bridge: configurable log level via `LOG_LEVEL` (default `INFO`); an unknown level exits at startup naming the valid values.
 - Host-native unit tests for the reconnect backoff (`pio test -e native`), run in CI.

@@ -9,6 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- Modo demostración: `make demo` levanta todo el stack con un dispositivo simulado (`demo-01`, 24 horas de historial), sin ESP32. Crea `.env` con contraseñas aleatorias si no existe; `make demo-stop` detiene el dispositivo. El CI lo ejecuta de punta a punta (#23).
 - Soluciones en ambos README para errores de configuración, credenciales de ejemplo, puertos ocupados, carga por USB y WiFi durante el inicio rápido.
 - Build para el simulador Wokwi (`pio run -e wokwi`, `firmware/diagram.json`, `firmware/wokwi.toml`) y un job de CI que
   corre la simulación (DHT22 → WiFi → publicación MQTT) cuando existe el secret `WOKWI_CLI_TOKEN`.
