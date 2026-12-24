@@ -28,6 +28,18 @@ count, and every contributor is listed [below](#contributors).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
   [Discussions](https://github.com/Joaquincuevas/esp32-iot-kit/discussions)
 
+## Try it without hardware
+
+No ESP32 yet? With Docker and `make`, one command starts the whole stack plus a simulated device:
+
+```bash
+git clone https://github.com/joaquincuevas/esp32-iot-kit.git && cd esp32-iot-kit && make demo
+```
+
+Open <http://localhost:3000/d/esp32-climate> (user and password: `GRAFANA_ADMIN_USER`/`GRAFANA_ADMIN_PASSWORD` in the `.env` it created). `demo-01` arrives with 24 hours of simulated history and a new reading every 10 seconds, over the same MQTT topic a real board uses.
+
+`make demo-stop` stops the simulated device. To also delete its data, run `docker compose --profile demo down -v`, which erases **every** reading stored so far.
+
 ## Quick start
 
 Requires an ESP32 DevKit with a DHT22 sensor ([wiring](#required-hardware)), Docker with Compose v2.20+ and [PlatformIO](https://platformio.org/install/cli).

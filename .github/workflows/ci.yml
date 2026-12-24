@@ -87,6 +87,22 @@ jobs:
       - if: failure()
         run: docker compose logs mosquitto
 
+  # The README's "Try it without hardware" from a fresh clone: the simulated readings must reach the dashboard's datasource.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: make demo
+      - run: sh scripts/check_demo.sh
+      - run: make demo-stop
+      - name: The rest of the stack keeps running
+        run: |
+          docker compose --profile demo ps --services --status running | sort | xargs | tee running.txt
+          grep -qx "bridge grafana influxdb mosquitto" running.txt
+      - if: failure()
+        run: docker compose --profile demo logs --tail 50
+
   compose:
     runs-on: ubuntu-latest
     steps:

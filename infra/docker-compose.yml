@@ -94,6 +94,21 @@ services:
       retries: 3
       start_period: 10s
 
+  # Simulated device, only with `--profile demo`: see "Try it without hardware" in the README.
+  demo:
+    build: ../bridge
+    profiles: ["demo"]
+    restart: unless-stopped
+    command: ["python", "demo.py"]
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    depends_on:
+      bridge:
+        condition: service_healthy
+
 volumes:
   mosquitto-data:
   influxdb-data:
