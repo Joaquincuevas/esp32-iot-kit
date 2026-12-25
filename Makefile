@@ -3,7 +3,7 @@
 PIO ?= $(shell command -v pio 2>/dev/null || echo "uvx --from platformio pio")
 PYTHON ?= python3
 
-.PHONY: test firmware bridge compose stack demo demo-stop integration wokwi help
+.PHONY: test firmware bridge compose stack demo demo-stop readings integration wokwi help
 
 test: firmware bridge compose ## everything CI checks except the Docker integration test
 
@@ -32,6 +32,9 @@ demo: ## try the whole stack without an ESP32: creates .env if needed and sends 
 
 demo-stop: ## stop the simulated device and leave the rest of the stack running
 	docker compose --profile demo rm -sf demo
+
+readings: ## show the latest readings stored in InfluxDB
+	docker compose exec -T influxdb sh -c 'influx query --org "$$DOCKER_INFLUXDB_INIT_ORG" --token "$$DOCKER_INFLUXDB_INIT_ADMIN_TOKEN" "from(bucket: \"$$DOCKER_INFLUXDB_INIT_BUCKET\") |> range(start: -15m) |> filter(fn: (r) => r._measurement == \"climate\") |> keep(columns: [\"_time\", \"device_id\", \"_field\", \"_value\"]) |> tail(n: 2)"'
 
 wokwi: ## build the simulator firmware; open firmware/diagram.json with the Wokwi VS Code extension to run it
 	cd firmware && $(PIO) run -e wokwi
