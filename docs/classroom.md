@@ -10,7 +10,7 @@ Teachers running a 90-minute lab on MQTT, a time-series database and Grafana wit
 
 - `git`
 - Docker with Compose v2.20 or later (Docker Engine on Linux, Docker Desktop on macOS or Windows)
-- `make` (included on Linux and macOS; on Windows, see [Windows without `make`](#windows-without-make))
+- `make` (included on Linux and macOS; on Windows, see [Windows](#windows))
 - **3.5 GB** of free disk space (measured on Linux amd64: 2.65 GB for images, 213 MB build cache, 238 MB container volumes)
 - **1 GB** of free RAM for the containers (measured peak: 902 MiB across five containers — Grafana 592 MiB, InfluxDB 228 MiB, bridge 60 MiB, demo 13 MiB, Mosquitto 9 MiB; 2 GB recommended with Docker Desktop)
 
@@ -290,25 +290,11 @@ Anyone who can sniff traffic on port 1883 sees `MQTT_USER`, `MQTT_PASSWORD` and 
 
 ---
 
-## Windows without `make`
+## Windows
 
-Tested on Linux (Ubuntu) with `make` and with plain `docker compose` commands. Not tested on macOS or Windows.
+The commands on this page were run on Linux, not on macOS or Windows.
 
-- **Recommended on Windows (WSL 2):** open an Ubuntu shell in Windows Terminal with Docker Desktop's WSL 2 integration enabled. Every `make` and `sh` command above works as written.
-- **PowerShell without `make` or `sh`:**
-  - Instead of `make demo`: copy `.env.example` to `.env`, replace every `change-me-*` value with a random string, then run:
-    ```powershell
-    docker compose --profile demo up -d --build --wait
-    ```
-  - Instead of `make readings`:
-    ```powershell
-    docker compose exec -T influxdb sh -c 'influx query --org "$DOCKER_INFLUXDB_INIT_ORG" --token "$DOCKER_INFLUXDB_INIT_ADMIN_TOKEN" "from(bucket: \"$DOCKER_INFLUXDB_INIT_BUCKET\") |> range(start: -15m) |> filter(fn: (r) => r._measurement == \"climate\") |> keep(columns: [\"_time\", \"device_id\", \"_field\", \"_value\"]) |> tail(n: 2)"'
-    ```
-  - Instead of `make demo-stop`:
-    ```powershell
-    docker compose --profile demo rm -sf demo
-    ```
-  - All other commands on this page already use plain `docker compose`.
+On Windows use WSL 2: open an Ubuntu shell in Windows Terminal, with Docker Desktop's WSL 2 integration on, and install `make` and `git` there (`sudo apt install make git`). The commands are meant to be pasted in that shell. Do not paste them in PowerShell, which treats the quotes inside them differently. Try the whole class once on one of the student machines before the day.
 
 ## With boards
 
