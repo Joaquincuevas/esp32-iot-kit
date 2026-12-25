@@ -15,6 +15,14 @@
 #include "config.h"
 #endif
 
+// Off unless config.h turns it on, so a config.h written before this option builds and behaves as before.
+#ifndef HA_DISCOVERY
+#define HA_DISCOVERY 0
+#endif
+#if HA_DISCOVERY
+#include "ha_discovery.h"
+#endif
+
 static const char TOPIC[] = "devices/" DEVICE_ID "/telemetry";
 static const uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 static const time_t MIN_VALID_EPOCH = 1700000000;  // anything earlier means NTP has not synced
@@ -56,6 +64,32 @@ bool ensureWifi() {
   return false;
 }
 
+#if HA_DISCOVERY
+// PubSubClient's default 256-byte packet is too small for a discovery config:
+// fixed header (up to 5 bytes) + topic length (2) + topic + payload.
+static const uint16_t MQTT_BUFFER_SIZE = 5 + 2 + HA_TOPIC_MAX + HA_PAYLOAD_MAX;
+bool mqttBufferOk = false;
+
+// Retained configs that make Home Assistant create the two sensors, reading the telemetry topic.
+void publishDiscovery() {
+  if (!mqttBufferOk) {
+    Serial.println("[ha] MQTT buffer too small, Home Assistant discovery not published");
+    return;
+  }
+  static char topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX];
+  for (const HaSensor &sensor : HA_SENSORS) {
+    if (!haDiscoveryTopic(topic, sizeof(topic), DEVICE_ID, sensor) ||
+        !haDiscoveryPayload(payload, sizeof(payload), DEVICE_ID, TOPIC, sensor, haExpireAfterS(READ_INTERVAL_MS))) {
+      Serial.printf("[ha] %s discovery config does not fit in %u bytes (check DEVICE_ID), not published\n", sensor.key,
+                    (unsigned)HA_PAYLOAD_MAX);
+      continue;
+    }
+    bool ok = mqtt.publish(topic, payload, true);
+    Serial.printf("[ha] %s %s\n", ok ? "published" : "publish failed", topic);
+  }
+}
+#endif
+
 bool ensureMqtt() {
   if (mqtt.connected()) return true;
   if (!mqttBackoff.due(millis())) return false;
@@ -64,6 +98,9 @@ bool ensureMqtt() {
   if (mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASSWORD)) {
     Serial.println("[mqtt] connected");
     mqttBackoff.reset();
+#if HA_DISCOVERY
+    publishDiscovery();
+#endif
     return true;
   }
   mqttBackoff.failed(millis());
@@ -102,6 +139,10 @@ void setup() {
   WiFi.mode(WIFI_STA);
   configTime(0, 0, NTP_SERVER);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
+#if HA_DISCOVERY
+  mqttBufferOk = mqtt.setBufferSize(MQTT_BUFFER_SIZE);
+  if (!mqttBufferOk) Serial.printf("[ha] could not allocate a %u-byte MQTT buffer\n", (unsigned)MQTT_BUFFER_SIZE);
+#endif
 }
 
 void loop() {

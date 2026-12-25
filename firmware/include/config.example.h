@@ -20,3 +20,6 @@
 #define HUMIDITY_OFFSET    0.0f
 
 #define NTP_SERVER         "pool.ntp.org"
+
+// Home Assistant MQTT discovery: 1 makes both sensors appear in Home Assistant by themselves (README, "Home Assistant").
+#define HA_DISCOVERY       0

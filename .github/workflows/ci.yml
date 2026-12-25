@@ -22,6 +22,9 @@ jobs:
         working-directory: firmware
       - run: pio test -e native
         working-directory: firmware
+      - name: Build with Home Assistant discovery on
+        run: sed 's/^#define HA_DISCOVERY .*/#define HA_DISCOVERY 1/' include/config.example.h > include/config.h && pio run -e esp32dev
+        working-directory: firmware
 
   # Runs the firmware in the Wokwi simulator: DHT22 reading -> WiFi -> MQTT publish to the public test broker.
   # Needs the WOKWI_CLI_TOKEN repository secret (free at https://wokwi.com/dashboard/ci); skipped without it,

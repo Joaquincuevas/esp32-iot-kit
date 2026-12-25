@@ -20,3 +20,6 @@
 #define HUMIDITY_OFFSET    0.0f
 
 #define NTP_SERVER         "pool.ntp.org"
+
+// Off: on the public broker, retained discovery configs would stay there for anyone to read.
+#define HA_DISCOVERY       0
