@@ -134,8 +134,8 @@ The firmware omits the timestamp until NTP syncs, and the bridge then uses the r
 
 Check the **Device health** row at the bottom of the Grafana dashboard:
 
-- **WiFi signal (RSSI):** measured in dBm (closer to `0` is stronger; see [Oscium's RSSI guide](https://www.oscium.com/training/understanding-rssi/)). Around `-50` to `-67` dBm is reliable. Between `-70` and `-80` dBm is weak and may drop packets. Below `-80` dBm is unreliable: move the ESP32 closer to the router or add an access point.
-- **Uptime since boot:** a steady upward line means the board stayed running (gaps come from WiFi or broker dropouts, not reboots). A **sawtooth** — climbing and repeatedly dropping back near `0` — means the ESP32 is rebooting in a loop. Check the USB power supply or cable for brownouts and watch `pio device monitor`.
+- **WiFi signal (RSSI):** measured in dBm (closer to `0` is stronger; see [Oscium's RSSI guide](https://www.oscium.com/training/understanding-rssi/)). `-67` dBm or closer to `0` is very good, and `-70` dBm is still fine for these small messages. Towards `-80` dBm packets start to get lost. Below `-80` dBm is unreliable: move the ESP32 closer to the router or add an access point.
+- **Uptime since boot:** a steady upward line means the board stayed running (gaps come from WiFi or broker dropouts, not reboots). A **sawtooth**, which climbs and drops back near `0` again and again, means the ESP32 is rebooting in a loop. Check the USB power supply or cable for brownouts and watch `pio device monitor`.
 - Older firmware that omits `rssi` and `uptime_s` keeps sending temperature and humidity; these two panels simply stay empty for it.
 
 ---
