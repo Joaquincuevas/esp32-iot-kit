@@ -10,7 +10,7 @@ Teachers running a 90-minute lab on MQTT, a time-series database and Grafana wit
 
 - `git`
 - Docker with Compose v2.20 or later (Docker Engine on Linux, Docker Desktop on macOS or Windows)
-- `make` (included on Linux and macOS; on Windows, see [Windows](#windows))
+- `make` (on Ubuntu/Debian: `sudo apt install make`; on macOS: included with Command Line Tools via `xcode-select --install`; on Windows, see [Windows](#windows))
 - **3.5 GB** of free disk space (measured on Linux amd64: 2.65 GB for images, 213 MB build cache, 238 MB container volumes)
 - **1 GB** of free RAM for the containers (measured peak: 902 MiB across five containers — Grafana 592 MiB, InfluxDB 228 MiB, bridge 60 MiB, demo 13 MiB, Mosquitto 9 MiB; 2 GB recommended with Docker Desktop)
 
@@ -174,7 +174,19 @@ bridge-1  | 2026-12-25 21:16:18,447 INFO bridge: student-01 temperature=24.50 hu
            temperature              student-01  2026-12-25T21:16:18.000000000Z                          24.5
 ```
 
-Reload Grafana (<http://localhost:3000/d/esp32-climate>). `student-01` now appears in the **Device** dropdown at the top left. Select `student-01` (or switch the time range to **Last 15 minutes**) to see your point on both charts.
+Reload Grafana (<http://localhost:3000/d/esp32-climate>). With the default **All** devices and **Last 24 hours**, `student-01` appears in the legend, but one reading does not draw a line. Select `student-01` in **Device** **and** switch the time range to **Last 15 minutes** to see your reading as a dot on both charts.
+
+Send three more readings with different values a few seconds apart so a line appears:
+
+```bash
+docker compose exec mosquitto sh -c 'mosquitto_pub -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t devices/student-01/telemetry -m "{\"temperature\": 25.1, \"humidity\": 53.0}"'
+sleep 3
+docker compose exec mosquitto sh -c 'mosquitto_pub -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t devices/student-01/telemetry -m "{\"temperature\": 26.0, \"humidity\": 50.5}"'
+sleep 3
+docker compose exec mosquitto sh -c 'mosquitto_pub -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t devices/student-01/telemetry -m "{\"temperature\": 25.4, \"humidity\": 52.0}"'
+```
+
+Click **Refresh** in Grafana to see the line for `student-01`. Switch **Device** back to **All** and the time range back to **Last 24 hours** before the next steps.
 
 **Question:** You did not send a `ts` field, yet both the bridge log and InfluxDB show a timestamp. Where did it come from, and why does the bridge allow omitting it?
 
@@ -239,11 +251,12 @@ Table: keys: [device_id]
             student-01  2026-12-25T21:16:39.200870610Z                          24.5
 ```
 
-Now add the panel in Grafana (<http://localhost:3000/d/esp32-climate>):
+Now add the panel in Grafana (<http://localhost:3000/d/esp32-climate>, tested on Grafana 13.4.0):
 
-1. Click **Edit** (top right) → **Add** → **Visualization**.
-2. Pick **InfluxDB** as the data source and **Stat** (top right) as the visualization type.
-3. Paste this Flux query and press **Shift+Enter** (or click **Run queries**):
+1. Click **Edit** (top right).
+2. Click the blue **+** (**Add**) button in the toolbar on the right, then click **Panel** (the **+** next to **Device** only adds dashboard controls such as Variable, Filter, Annotation and Link).
+3. In the right **Panel** sidebar, click **Edit visualization**.
+4. Confirm **InfluxDB** is selected as the data source for query `A`, paste this Flux query into the editor, and click **Refresh** (the circular arrow next to `1m`):
 
 ```flux
 from(bucket: v.defaultBucket)
@@ -253,8 +266,12 @@ from(bucket: v.defaultBucket)
   |> aggregateWindow(every: 1d, fn: max, createEmpty: false)
 ```
 
-4. Under **Panel options**, set **Title** to `Daily max temperature`. Under **Standard options → Unit**, choose **Temperature → Celsius (°C)**.
-5. Click **Back to dashboard** to see the new panel. Because [infra/grafana/dashboards/climate.json](../infra/grafana/dashboards/climate.json) is provisioned read-only, clicking **Save dashboard** offers to copy or save the JSON; overwrite `climate.json` if you want the edit to survive a container restart.
+5. In the right sidebar, open the **All visualizations** tab, search for **Stat** and click **Stat**.
+6. Under **Panel options**, set **Title** to `Daily max temperature`. Click **Search options** (magnifying glass) or scroll to **Standard options**, then set **Unit** to **Celsius (°C)**.
+7. Click **Back** (top right) and scroll down to see the new panel. With **Device** set to **All** and **Last 24 hours**, the panel shows one value per device (`temperature demo-01` and `temperature student-01`) — each device's maximum for the latest UTC day, with a sparkline for `demo-01` across the two UTC days in the 24-hour window. Select `demo-01` in **Device** if you want only `demo-01`.
+8. Click **Save** (top right): because [infra/grafana/dashboards/climate.json](../infra/grafana/dashboards/climate.json) is provisioned read-only, Grafana opens the **Save dashboard** drawer with **Save JSON to file** and **Copy JSON to clipboard**. To keep the panel inside Grafana without editing `climate.json`, click **Cancel**, then click the arrow next to **Save** → **Save as copy** → **Save**. Clicking **Exit edit** without saving a copy discards the new panel.
+
+![ESP32 Climate dashboard showing Temperature, Humidity and the Daily max temperature Stat panel for demo-01 and student-01](img/classroom-dashboard.png)
 
 **Question:** Why did the `influx query` output return two rows for `demo-01` over a 24-hour range?
 
