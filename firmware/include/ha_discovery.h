@@ -17,11 +17,14 @@ struct HaSensor {
   const char *name;
   const char *deviceClass;
   const char *unit;
+  const char *entityCategory;  // nullptr for primary sensors, "diagnostic" for device health
 };
 
 static const HaSensor HA_SENSORS[] = {
-    {"temperature", "Temperature", "temperature", "\xC2\xB0" "C"},  // UTF-8 degree sign
-    {"humidity", "Humidity", "humidity", "%"},
+    {"temperature", "Temperature", "temperature", "\xC2\xB0" "C", nullptr},  // UTF-8 degree sign
+    {"humidity", "Humidity", "humidity", "%", nullptr},
+    {"rssi", "WiFi signal", "signal_strength", "dBm", "diagnostic"},
+    {"uptime_s", "Uptime", "duration", "s", "diagnostic"},
 };
 
 // Readings may miss two intervals before Home Assistant shows the sensor as unavailable.
@@ -122,6 +125,10 @@ inline bool haDiscoveryPayload(char *out, size_t size, const char *deviceId, con
   w.member("state_class", "measurement");
   w.put(',');
   w.member("unit_of_measurement", sensor.unit);
+  if (sensor.entityCategory) {
+    w.put(',');
+    w.member("entity_category", sensor.entityCategory);
+  }
   w.raw(",\"expire_after\":");
   w.raw(expire);
   w.raw(",\"device\":{\"identifiers\":[");

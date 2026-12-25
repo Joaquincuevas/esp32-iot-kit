@@ -99,10 +99,10 @@ flowchart LR
 The ESP32 reads the sensor every 60 s and publishes to `devices/{device_id}/telemetry`:
 
 ```json
-{"temperature": 23.40, "humidity": 45.10, "ts": 1762171200}
+{"temperature": 23.40, "humidity": 45.10, "rssi": -58, "uptime_s": 3600, "ts": 1762171200}
 ```
 
-The bridge validates each message and writes it to InfluxDB (measurement `climate`, tag `device_id`, fields `temperature` and `humidity`). Grafana starts with the datasource and dashboard already provisioned.
+The bridge validates each message and writes it to InfluxDB (measurement `climate`, tag `device_id`, fields `temperature`, `humidity`, and optional integer fields `rssi` in dBm and `uptime_s` in seconds since boot). Older payloads without `rssi` or `uptime_s` still work, and an out-of-range `rssi` or `uptime_s` drops only that field. Grafana starts with the datasource and dashboard already provisioned, including a **Device health** row to tell weak WiFi from a reboot loop (see [troubleshooting](docs/troubleshooting.md#readings-drop-out-weak-wifi-or-reboot-loop)).
 
 ## Required hardware
 
@@ -197,14 +197,14 @@ With `HA_DISCOVERY` on, the sensor appears in Home Assistant by itself through [
 1. Turn the option on. On the board, set `#define HA_DISCOVERY 1` in `firmware/include/config.h` and flash again. Without hardware, set `HA_DISCOVERY=1` in `.env` and run `make demo`.
 2. In Home Assistant, open **Settings → Devices & services → Add integration → MQTT** and enter this Mosquitto: broker = the machine's IP (the same as `MQTT_HOST`), port = `MOSQUITTO_PORT` (`1883`), username and password = `MQTT_USER` and `MQTT_PASSWORD` from `.env`.
    No Home Assistant yet? `docker compose --profile homeassistant up -d` starts one at <http://localhost:8123> (`HA_PORT`, `localhost` only). Create the user it asks for, then add the MQTT integration with broker `mosquitto` and port `1883`.
-3. Open **Settings → Devices & services → MQTT**: the device `esp32-01` (`demo-01` for the demo) has the sensors **Temperature** (°C) and **Humidity** (%), updated with every reading. If three reading intervals pass without one (3 minutes with the default `READ_INTERVAL_MS`, 30 seconds for the demo), they show as unavailable.
+3. Open **Settings → Devices & services → MQTT**: the device `esp32-01` (`demo-01` for the demo) has the sensors **Temperature** (°C) and **Humidity** (%), plus two diagnostic sensors — **WiFi signal** (dBm) and **Uptime** (s) — updated with every reading. If three reading intervals pass without one (3 minutes with the default `READ_INTERVAL_MS`, 30 seconds for the demo), they show as unavailable.
 
-The device publishes the configs retained to `homeassistant/sensor/<DEVICE_ID>_temperature/config` and `homeassistant/sensor/<DEVICE_ID>_humidity/config` every time it connects to MQTT. Characters of `DEVICE_ID` other than letters, digits, `_` and `-` become `_` in those topics. The bridge ignores them.
+The device publishes the configs retained to `homeassistant/sensor/<DEVICE_ID>_<field>/config` (`temperature`, `humidity`, `rssi` and `uptime_s`) every time it connects to MQTT. Characters of `DEVICE_ID` other than letters, digits, `_` and `-` become `_` in those topics. The bridge ignores them.
 
-**Removing the entities.** Turn the option off first, or the device publishes the configs again on its next connection. Then, with Home Assistant connected, send an empty retained message to both topics (replace `esp32-01` with your `DEVICE_ID`, `demo-01` for the demo):
+**Removing the entities.** Turn the option off first, or the device publishes the configs again on its next connection. Then, with Home Assistant connected, send an empty retained message to each topic (replace `esp32-01` with your `DEVICE_ID`, `demo-01` for the demo):
 
 ```bash
-for s in temperature humidity; do
+for s in temperature humidity rssi uptime_s; do
   docker compose exec mosquitto sh -c "mosquitto_pub -u \"\$MQTT_USER\" -P \"\$MQTT_PASSWORD\" -r -n -t homeassistant/sensor/esp32-01_$s/config"
 done
 ```

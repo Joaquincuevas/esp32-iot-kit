@@ -111,12 +111,21 @@ void test_topics_follow_the_discovery_format(void) {
   TEST_ASSERT_EQUAL_STRING("homeassistant/sensor/esp32-01_temperature/config", topic);
   TEST_ASSERT_TRUE(haDiscoveryTopic(topic, sizeof(topic), "esp32-01", HA_SENSORS[1]));
   TEST_ASSERT_EQUAL_STRING("homeassistant/sensor/esp32-01_humidity/config", topic);
+  TEST_ASSERT_TRUE(haDiscoveryTopic(topic, sizeof(topic), "esp32-01", HA_SENSORS[2]));
+  TEST_ASSERT_EQUAL_STRING("homeassistant/sensor/esp32-01_rssi/config", topic);
+  TEST_ASSERT_TRUE(haDiscoveryTopic(topic, sizeof(topic), "esp32-01", HA_SENSORS[3]));
+  TEST_ASSERT_EQUAL_STRING("homeassistant/sensor/esp32-01_uptime_s/config", topic);
 }
 
 void test_payloads_are_json_and_read_the_telemetry_topic(void) {
   char topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX], field[96];
-  const char *templates[] = {"{{ value_json.temperature }}", "{{ value_json.humidity }}"};
-  for (size_t i = 0; i < 2; i++) {
+  const char *templates[] = {
+      "{{ value_json.temperature }}",
+      "{{ value_json.humidity }}",
+      "{{ value_json.rssi }}",
+      "{{ value_json.uptime_s }}",
+  };
+  for (size_t i = 0; i < 4; i++) {
     build("esp32-01", HA_SENSORS[i], topic, payload);
     TEST_ASSERT_TRUE_MESSAGE(isJson(payload), payload);
     stringMember(payload, "state_topic", field, sizeof(field));
@@ -125,14 +134,20 @@ void test_payloads_are_json_and_read_the_telemetry_topic(void) {
     TEST_ASSERT_EQUAL_STRING(templates[i], field);
     stringMember(payload, "state_class", field, sizeof(field));
     TEST_ASSERT_EQUAL_STRING("measurement", field);
+    if (i >= 2) {
+      stringMember(payload, "entity_category", field, sizeof(field));
+      TEST_ASSERT_EQUAL_STRING("diagnostic", field);
+    } else {
+      TEST_ASSERT_NULL(strstr(payload, "\"entity_category\""));
+    }
     TEST_ASSERT_NOT_NULL(strstr(payload, "\"expire_after\":180,"));
     TEST_ASSERT_NOT_NULL(strstr(payload, "\"device\":{\"identifiers\":[\"esp32-01\"],\"name\":\"esp32-01\""));
   }
 }
 
 void test_unique_ids_differ_and_match_the_topic(void) {
-  char topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX], ids[2][64], expectedTopic[HA_TOPIC_MAX];
-  for (size_t i = 0; i < 2; i++) {
+  char topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX], ids[4][64], expectedTopic[HA_TOPIC_MAX];
+  for (size_t i = 0; i < 4; i++) {
     build("esp32-01", HA_SENSORS[i], topic, payload);
     stringMember(payload, "unique_id", ids[i], sizeof(ids[i]));
     snprintf(expectedTopic, sizeof(expectedTopic), "homeassistant/sensor/%s/config", ids[i]);
@@ -140,6 +155,8 @@ void test_unique_ids_differ_and_match_the_topic(void) {
   }
   TEST_ASSERT_EQUAL_STRING("esp32-01_temperature", ids[0]);
   TEST_ASSERT_EQUAL_STRING("esp32-01_humidity", ids[1]);
+  TEST_ASSERT_EQUAL_STRING("esp32-01_rssi", ids[2]);
+  TEST_ASSERT_EQUAL_STRING("esp32-01_uptime_s", ids[3]);
 }
 
 void test_disallowed_characters_become_underscores_in_topic_and_unique_id(void) {
@@ -204,7 +221,7 @@ void test_longest_documented_device_id_fits_the_mqtt_buffer(void) {
   const char id[] = "abcdefghijklmnopqrstuvwxyz012345";
   char topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX], telemetry[96];
   snprintf(telemetry, sizeof(telemetry), "devices/%s/telemetry", id);
-  for (size_t i = 0; i < 2; i++) {
+  for (size_t i = 0; i < 4; i++) {
     TEST_ASSERT_TRUE(haDiscoveryTopic(topic, sizeof(topic), id, HA_SENSORS[i]));
     TEST_ASSERT_TRUE(haDiscoveryPayload(payload, sizeof(payload), id, telemetry, HA_SENSORS[i], 180));
   }
@@ -227,7 +244,7 @@ void test_matches_the_configs_of_the_simulated_device(void) {
   FILE *f = fopen(GOLDEN_FILE, "r");
   TEST_ASSERT_NOT_NULL_MESSAGE(f, GOLDEN_FILE);
   char expected[HA_PAYLOAD_MAX], topic[HA_TOPIC_MAX], payload[HA_PAYLOAD_MAX];
-  for (size_t i = 0; i < 2; i++) {
+  for (size_t i = 0; i < 4; i++) {
     TEST_ASSERT_TRUE(haDiscoveryTopic(topic, sizeof(topic), "demo-01", HA_SENSORS[i]));
     TEST_ASSERT_TRUE(haDiscoveryPayload(payload, sizeof(payload), "demo-01", "devices/demo-01/telemetry",
                                         HA_SENSORS[i], haExpireAfterS(10000)));
