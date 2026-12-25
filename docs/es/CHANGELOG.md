@@ -9,6 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 
+- Guía de laboratorio de 90 minutos para clases ([docs/es/classroom.md](classroom.md) e [inglés](../classroom.md)) sin hardware, más un atajo `make readings` para consultar InfluxDB.
 - Descubrimiento MQTT de Home Assistant: con `HA_DISCOVERY` activado (por defecto no) el firmware, y `make demo` con `HA_DISCOVERY=1`, publican configuraciones retenidas para que temperatura y humedad aparezcan en Home Assistant sin YAML; un perfil `homeassistant` opcional de compose para probarlo (#45).
 - Modo demostración: `make demo` levanta todo el stack con un dispositivo simulado (`demo-01`, 24 horas de historial), sin ESP32. Crea `.env` con contraseñas aleatorias si no existe; `make demo-stop` detiene el dispositivo. El CI lo ejecuta de punta a punta (#23).
 - Soluciones en ambos README para errores de configuración, credenciales de ejemplo, puertos ocupados, carga por USB y WiFi durante el inicio rápido.

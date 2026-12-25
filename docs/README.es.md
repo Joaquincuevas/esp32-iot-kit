@@ -41,6 +41,8 @@ Abre <http://localhost:3000/d/esp32-climate> (usuario y contraseña: `GRAFANA_AD
 
 `make demo-stop` detiene el dispositivo simulado. Para borrar también sus datos, ejecuta `docker compose --profile demo down -v`, que elimina **todas** las lecturas guardadas.
 
+¿Dictas un laboratorio de IoT? Mira la [guía de clase de 90 minutos](es/classroom.md) (sin placas).
+
 ## Inicio rápido
 
 Necesitas un ESP32 DevKit con un sensor DHT22 ([cableado](#hardware-requerido)), Docker con Compose v2.20+ y [PlatformIO](https://platformio.org/install/cli).
