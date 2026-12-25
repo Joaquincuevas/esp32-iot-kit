@@ -5,6 +5,7 @@ import logging
 import math
 import os
 import random
+import re
 import signal
 import sys
 import threading
@@ -12,6 +13,11 @@ import time
 
 DEVICE_ID = "demo-01"
 DAY = 24 * 3600
+# Same fields, order and units as firmware/include/ha_discovery.h, so both publish byte-identical configs.
+HA_SENSORS = (
+    ("temperature", "Temperature", "temperature", "°C"),
+    ("humidity", "Humidity", "humidity", "%"),
+)
 
 log = logging.getLogger("demo")
 
@@ -32,6 +38,37 @@ def history(now, hours, step, rng):
     return [reading(ts, rng) for ts in range(start, int(now), step)]
 
 
+def discovery_configs(device_id, interval_s):
+    """Home Assistant MQTT discovery (topic, payload) pairs for both readings, read from the telemetry topic."""
+    object_id = re.sub(r"[^a-zA-Z0-9_-]", "_", device_id)
+    if not object_id:
+        raise ValueError("device id is empty")
+    configs = []
+    for key, name, device_class, unit in HA_SENSORS:
+        unique_id = f"{object_id}_{key}"
+        config = {
+            "name": name,
+            "unique_id": unique_id,
+            "state_topic": f"devices/{device_id}/telemetry",
+            "value_template": f"{{{{ value_json.{key} }}}}",
+            "device_class": device_class,
+            "state_class": "measurement",
+            "unit_of_measurement": unit,
+            # Readings may miss two intervals before Home Assistant shows the sensor as unavailable.
+            "expire_after": 3 * interval_s,
+            "device": {
+                "identifiers": [device_id],
+                "name": device_id,
+                "manufacturer": "esp32-iot-kit",
+                "model": "ESP32 + DHT22",
+            },
+            "origin": {"name": "esp32-iot-kit", "support_url": "https://github.com/Joaquincuevas/esp32-iot-kit"},
+        }
+        payload = json.dumps(config, ensure_ascii=False, separators=(",", ":"))
+        configs.append((f"homeassistant/sensor/{unique_id}/config", payload))
+    return configs
+
+
 def main():
     import paho.mqtt.client as mqtt
 
@@ -39,6 +76,7 @@ def main():
     topic = f"devices/{DEVICE_ID}/telemetry"
     interval = int(os.environ.get("DEMO_INTERVAL_S") or 10)
     hours = float(os.environ.get("DEMO_HISTORY_H") or 24)
+    ha_discovery = os.environ.get("HA_DISCOVERY") == "1"
     rng = random.Random()
     connected, stop = threading.Event(), threading.Event()
 
@@ -46,6 +84,11 @@ def main():
         if reason_code.is_failure:
             log.error("MQTT connection refused: %s (check MQTT_USER and MQTT_PASSWORD)", reason_code)
             return
+        if ha_discovery:
+            # Retained, and sent again after every reconnect, so Home Assistant finds the device whenever it starts.
+            for config_topic, payload in discovery_configs(DEVICE_ID, interval):
+                client.publish(config_topic, payload, qos=1, retain=True)
+            log.info("Published Home Assistant discovery configs for %s", DEVICE_ID)
         connected.set()
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="esp32-iot-kit-demo")

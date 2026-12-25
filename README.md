@@ -140,6 +140,8 @@ Bare-sensor wiring diagram, power and calibration: [docs/hardware.md](docs/hardw
 | `INFLUX_PORT` | Host port published for InfluxDB, on `127.0.0.1` only (optional) | `8086` |
 | `GRAFANA_PORT` | Host port published for Grafana (optional) | `3000` |
 | `GRAFANA_BIND` | Host address Grafana listens on (optional) | `127.0.0.1` |
+| `HA_DISCOVERY` | `1` makes the simulated device of `make demo` publish [Home Assistant](#home-assistant) discovery (optional) | `0` |
+| `HA_PORT` | Host port of the optional Home Assistant, on `127.0.0.1` only (optional) | `8123` |
 | `LOG_LEVEL` | Bridge log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` (optional) | `INFO` |
 
 The `INFLUX_*` variables are applied only on first start (see [troubleshooting](docs/troubleshooting.md#influxdb-rejects-the-token-after-editing-env)). The bridge can also run outside Docker, reading `MQTT_HOST`, `MQTT_PORT` (default `1883`) and `INFLUX_URL` from the environment. If any required variable is missing, the bridge exits at startup and lists all of them.
@@ -157,6 +159,7 @@ The `INFLUX_*` variables are applied only on first start (see [troubleshooting](
 | `READ_INTERVAL_MS` | Interval between readings | `60000` |
 | `TEMP_OFFSET_C` / `HUMIDITY_OFFSET` | Calibration added to every reading | `0.0` |
 | `NTP_SERVER` | Time server for the `ts` field | `pool.ntp.org` |
+| `HA_DISCOVERY` | `1` publishes [Home Assistant](#home-assistant) discovery on every MQTT connection | `0` |
 
 `config.h` is in `.gitignore`. Without it, `pio run` builds with the example values and prints a warning. If the WiFi or MQTT credentials still have their example values, the firmware does not connect and prints a `[config]` message every 5 s.
 
@@ -167,6 +170,7 @@ The `INFLUX_*` variables are applied only on first start (see [troubleshooting](
 | Mosquitto | `1883` (`MOSQUITTO_PORT`) | Local network (used by the ESP32 devices) |
 | Grafana | `3000` (`GRAFANA_PORT`) | `localhost` only, unless `GRAFANA_BIND` is changed |
 | InfluxDB | `8086` (`INFLUX_PORT`) | `localhost` only |
+| Home Assistant (optional, `--profile homeassistant`) | `8123` (`HA_PORT`) | `localhost` only |
 
 If you change `MOSQUITTO_PORT`, set the same value in `MQTT_PORT` in the firmware `config.h`. If you change `GRAFANA_PORT`, use it in the dashboard URL: `http://localhost:<GRAFANA_PORT>/d/esp32-climate`.
 
@@ -183,6 +187,27 @@ docker compose up -d --wait
 ```
 
 Then open `http://<machine-ip>:3000/d/esp32-climate`, where `<machine-ip>` is the same local IP used as `MQTT_HOST`. Use a strong `GRAFANA_ADMIN_PASSWORD` first, and do not expose this port to the internet. To allow a single interface only, use its IP instead of `0.0.0.0`.
+
+## Home Assistant
+
+With `HA_DISCOVERY` on, the sensor appears in Home Assistant by itself through [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery), with no YAML: one device named after `DEVICE_ID` with a temperature and a humidity sensor, fed by the same telemetry topic that reaches Grafana.
+
+1. Turn the option on. On the board, set `#define HA_DISCOVERY 1` in `firmware/include/config.h` and flash again. Without hardware, set `HA_DISCOVERY=1` in `.env` and run `make demo`.
+2. In Home Assistant, open **Settings → Devices & services → Add integration → MQTT** and enter this Mosquitto: broker = the machine's IP (the same as `MQTT_HOST`), port = `MOSQUITTO_PORT` (`1883`), username and password = `MQTT_USER` and `MQTT_PASSWORD` from `.env`.
+   No Home Assistant yet? `docker compose --profile homeassistant up -d` starts one at <http://localhost:8123> (`HA_PORT`, `localhost` only). Create the user it asks for, then add the MQTT integration with broker `mosquitto` and port `1883`.
+3. Open **Settings → Devices & services → MQTT**: the device `esp32-01` (`demo-01` for the demo) has the sensors **Temperature** (°C) and **Humidity** (%), updated with every reading. If three reading intervals pass without one (3 minutes with the default `READ_INTERVAL_MS`, 30 seconds for the demo), they show as unavailable.
+
+The device publishes the configs retained to `homeassistant/sensor/<DEVICE_ID>_temperature/config` and `homeassistant/sensor/<DEVICE_ID>_humidity/config` every time it connects to MQTT. Characters of `DEVICE_ID` other than letters, digits, `_` and `-` become `_` in those topics. The bridge ignores them.
+
+**Removing the entities.** Turn the option off first, or the device publishes the configs again on its next connection. Then, with Home Assistant connected, send an empty retained message to both topics (replace `esp32-01` with your `DEVICE_ID`, `demo-01` for the demo):
+
+```bash
+for s in temperature humidity; do
+  docker compose exec mosquitto sh -c "mosquitto_pub -u \"\$MQTT_USER\" -P \"\$MQTT_PASSWORD\" -r -n -t homeassistant/sensor/esp32-01_$s/config"
+done
+```
+
+This Mosquitto has no TLS: credentials and readings travel in clear text, and anyone with the MQTT credentials can add or remove Home Assistant entities. Keep it, and Home Assistant's connection to it, on a trusted local network.
 
 ## Limitations
 
@@ -207,7 +232,6 @@ Planned, each tracked in an issue:
 
 Larger items, open for design discussion:
 
-- Home Assistant MQTT discovery ([#45](https://github.com/Joaquincuevas/esp32-iot-kit/issues/45)).
 - Alerts and anomaly detection ([#44](https://github.com/Joaquincuevas/esp32-iot-kit/issues/44)).
 - Deep sleep for battery operation ([#41](https://github.com/Joaquincuevas/esp32-iot-kit/issues/41)).
 - Offline buffer that keeps readings while WiFi or MQTT is down ([#42](https://github.com/Joaquincuevas/esp32-iot-kit/issues/42)).
