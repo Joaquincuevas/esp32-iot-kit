@@ -130,6 +130,16 @@ El firmware omite el timestamp hasta que NTP sincroniza, y el bridge usa entonce
 
 ---
 
+## Faltan lecturas: ¿WiFi débil o reinicios?
+
+Revisa la fila **Device health** al final del dashboard de Grafana:
+
+- **Señal WiFi (RSSI):** se mide en dBm (más cerca de `0` es más fuerte; ver la [guía de RSSI de Oscium](https://www.oscium.com/training/understanding-rssi/)). `-67` dBm o más cerca de `0` es muy buena, y `-70` dBm todavía basta para estos mensajes pequeños. Hacia `-80` dBm se empiezan a perder paquetes. Por debajo de `-80` dBm es inestable: acerca el ESP32 al router o añade un punto de acceso.
+- **Tiempo encendido (uptime):** una línea que sube de forma continua indica que la placa no se reinició (los huecos son cortes de WiFi o del broker). Un **diente de sierra**, que sube y cae cerca de `0` una y otra vez, indica un bucle de reinicios. Revisa la fuente o el cable USB por caídas de tensión y mira `pio device monitor`.
+- El firmware anterior que omite `rssi` y `uptime_s` sigue enviando temperatura y humedad; esos dos paneles simplemente quedan vacíos para ese dispositivo.
+
+---
+
 ## InfluxDB rechaza el token después de editar `.env`
 
 InfluxDB solo aplica `INFLUX_ORG`, `INFLUX_BUCKET`, `INFLUX_TOKEN` y el usuario admin en el **primer arranque** con el volumen vacío. Si los cambias después, el bridge y Grafana usan valores que InfluxDB no conoce (`unauthorized access` en los logs).

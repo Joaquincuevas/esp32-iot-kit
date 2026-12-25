@@ -213,3 +213,60 @@ def test_invalid_message_is_dropped_not_fatal(handlers, caplog):
         handlers.on_message(None, None, msg)
     assert handlers.write_api.records == []
     assert "Dropped message" in caplog.text
+
+
+def test_with_rssi_and_uptime():
+    payload = b'{"temperature":23.4,"humidity":45.1,"rssi":-62,"uptime_s":5000000,"ts":1762170000}'
+    r = parse_message(TOPIC, payload, NOW)
+    assert r == {
+        "device_id": "esp32-01",
+        "temperature": 23.4,
+        "humidity": 45.1,
+        "rssi": -62,
+        "uptime_s": 5000000,
+        "ts": 1762170000,
+    }
+    assert type(r["rssi"]) is int and type(r["uptime_s"]) is int
+
+
+@pytest.mark.parametrize(
+    ("payload", "dropped", "kept"),
+    [
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":5,"uptime_s":100}', "rssi", "uptime_s"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-121,"uptime_s":100}', "rssi", "uptime_s"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-60.5,"uptime_s":100}', "rssi", "uptime_s"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":"-60","uptime_s":100}', "rssi", "uptime_s"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":true,"uptime_s":100}', "rssi", "uptime_s"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-60,"uptime_s":-1}', "uptime_s", "rssi"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-60,"uptime_s":12.5}', "uptime_s", "rssi"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-60,"uptime_s":"100"}', "uptime_s", "rssi"),
+        (b'{"temperature":23.4,"humidity":45.1,"rssi":-60,"uptime_s":false}', "uptime_s", "rssi"),
+    ],
+)
+def test_bad_rssi_or_uptime_drops_only_that_field(payload, dropped, kept, caplog):
+    with caplog.at_level("WARNING", logger="bridge"):
+        r = parse_message(TOPIC, payload, NOW)
+    assert r["temperature"] == 23.4 and r["humidity"] == 45.1
+    assert dropped not in r
+    assert kept in r
+    assert f"Dropped {dropped}" in caplog.text
+
+
+def test_rssi_and_uptime_are_written_as_influx_integers(handlers):
+    payload = b'{"temperature":23.4,"humidity":45.1,"rssi":-62,"uptime_s":3600,"ts":1762170000}'
+    handlers.on_message(None, None, SimpleNamespace(topic=TOPIC, payload=payload))
+    _, point = handlers.write_api.records[0]
+    line = point.to_line_protocol()
+    assert "rssi=-62i" in line and "uptime_s=3600i" in line
+    assert "temperature=23.4" in line and "humidity=45.1" in line
+
+
+def test_bad_rssi_still_writes_temperature_and_humidity(handlers, caplog):
+    payload = b'{"temperature":23.4,"humidity":45.1,"rssi":99,"uptime_s":3600,"ts":1762170000}'
+    with caplog.at_level("WARNING", logger="bridge"):
+        handlers.on_message(None, None, SimpleNamespace(topic=TOPIC, payload=payload))
+    assert len(handlers.write_api.records) == 1
+    line = handlers.write_api.records[0][1].to_line_protocol()
+    assert "temperature=23.4" in line and "humidity=45.1" in line and "uptime_s=3600i" in line
+    assert "rssi=" not in line
+    assert "Dropped rssi" in caplog.text

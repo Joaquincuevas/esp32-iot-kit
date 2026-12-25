@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <DHT.h>
+#include <esp_timer.h>
 #include <time.h>
 
 #include "backoff.h"
@@ -70,7 +71,7 @@ bool ensureWifi() {
 static const uint16_t MQTT_BUFFER_SIZE = 5 + 2 + HA_TOPIC_MAX + HA_PAYLOAD_MAX;
 bool mqttBufferOk = false;
 
-// Retained configs that make Home Assistant create the two sensors, reading the telemetry topic.
+// Retained configs that make Home Assistant create the sensors, reading the telemetry topic.
 void publishDiscovery() {
   if (!mqttBufferOk) {
     Serial.println("[ha] MQTT buffer too small, Home Assistant discovery not published");
@@ -116,15 +117,21 @@ void publishReading() {
     return;
   }
 
-  char payload[96];
+  int rssi = WiFi.RSSI();
+  // 64-bit monotonic clock; millis() wraps every 49.7 days.
+  long long uptimeS = esp_timer_get_time() / 1000000LL;
+
+  char payload[160];
   time_t now = time(nullptr);
   // Without NTP the timestamp is omitted and the bridge uses its receive time.
   if (now >= MIN_VALID_EPOCH) {
-    snprintf(payload, sizeof(payload), "{\"temperature\":%.2f,\"humidity\":%.2f,\"ts\":%ld}",
-             t + TEMP_OFFSET_C, h + HUMIDITY_OFFSET, (long)now);
+    snprintf(payload, sizeof(payload),
+             "{\"temperature\":%.2f,\"humidity\":%.2f,\"rssi\":%d,\"uptime_s\":%lld,\"ts\":%ld}",
+             t + TEMP_OFFSET_C, h + HUMIDITY_OFFSET, rssi, uptimeS, (long)now);
   } else {
-    snprintf(payload, sizeof(payload), "{\"temperature\":%.2f,\"humidity\":%.2f}",
-             t + TEMP_OFFSET_C, h + HUMIDITY_OFFSET);
+    snprintf(payload, sizeof(payload),
+             "{\"temperature\":%.2f,\"humidity\":%.2f,\"rssi\":%d,\"uptime_s\":%lld}",
+             t + TEMP_OFFSET_C, h + HUMIDITY_OFFSET, rssi, uptimeS);
   }
 
   bool ok = mqtt.publish(TOPIC, payload);

@@ -100,7 +100,7 @@ docker compose exec mosquitto sh -c 'mosquitto_sub -u "$MQTT_USER" -P "$MQTT_PAS
 Salida esperada (tus números y timestamp cambiarán):
 
 ```text
-devices/demo-01/telemetry {"temperature": 21.75, "humidity": 50.19, "ts": 1798233360}
+devices/demo-01/telemetry {"temperature": 21.75, "humidity": 50.19, "rssi": -57, "uptime_s": 90420, "ts": 1798233360}
 ```
 
 2. Encuentra la misma lectura en el log del bridge:
@@ -112,8 +112,8 @@ docker compose logs --tail 5 bridge
 Salida esperada:
 
 ```text
-bridge-1  | 2026-12-25 21:15:50,757 INFO bridge: demo-01 temperature=21.50 humidity=51.08 ts=1798233350
-bridge-1  | 2026-12-25 21:16:00,758 INFO bridge: demo-01 temperature=21.75 humidity=50.19 ts=1798233360
+bridge-1  | 2026-12-25 21:15:50,757 INFO bridge: demo-01 temperature=21.50 humidity=51.08 rssi=-60 uptime_s=90410 ts=1798233350
+bridge-1  | 2026-12-25 21:16:00,758 INFO bridge: demo-01 temperature=21.75 humidity=50.19 rssi=-57 uptime_s=90420 ts=1798233360
 ```
 
 3. Encuentra la misma lectura en InfluxDB:
@@ -122,7 +122,7 @@ bridge-1  | 2026-12-25 21:16:00,758 INFO bridge: demo-01 temperature=21.75 humid
 make readings
 ```
 
-Salida esperada (resumida):
+Salida esperada (resumida, `rssi` y `uptime_s` tienen tablas propias):
 
 ```text
 Table: keys: [_field, device_id]
@@ -142,7 +142,7 @@ Table: keys: [_field, device_id]
 <details>
 <summary>Respuesta (docente)</summary>
 
-El bridge extrajo `demo-01` del tópico `devices/demo-01/telemetry` como tag `device_id`, separó el objeto JSON en dos campos (`temperature` y `humidity`) dentro del measurement `climate`, y convirtió el epoch Unix `ts` en una marca de tiempo UTC ISO-8601 (`_time`).
+El bridge extrajo `demo-01` del tópico `devices/demo-01/telemetry` como tag `device_id`, separó el objeto JSON en un campo por valor (`temperature`, `humidity`, `rssi` y `uptime_s`) dentro del measurement `climate`, y convirtió el epoch Unix `ts` en una marca de tiempo UTC ISO-8601 (`_time`).
 
 </details>
 

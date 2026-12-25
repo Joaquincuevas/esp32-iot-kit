@@ -16,6 +16,9 @@ MEASUREMENT = "climate"
 # DHT22 datasheet limits; anything outside is a wiring or sensor fault.
 TEMP_RANGE = (-40.0, 80.0)
 HUMIDITY_RANGE = (0.0, 100.0)
+# WiFi RSSI in dBm and monotonic uptime in seconds (signed 64-bit max for InfluxDB integers).
+RSSI_RANGE = (-120, 0)
+UPTIME_RANGE = (0, 2**63 - 1)
 
 REQUIRED_ENV = (
     "MQTT_HOST",
@@ -61,6 +64,19 @@ def parse_message(topic, payload, received_at):
     elif isinstance(ts, bool) or not isinstance(ts, int) or ts <= 0:
         raise ValueError(f"ts must be a positive integer epoch in seconds: {ts!r}")
     reading["ts"] = ts
+
+    for field, (lo, hi) in (("rssi", RSSI_RANGE), ("uptime_s", UPTIME_RANGE)):
+        if field not in data:
+            continue
+        value = data[field]
+        if isinstance(value, bool) or not isinstance(value, int):
+            log.warning("Dropped %s on %s: not an integer (%r)", field, topic, value)
+            continue
+        if not lo <= value <= hi:
+            log.warning("Dropped %s on %s: %d outside [%d, %d]", field, topic, value, lo, hi)
+            continue
+        reading[field] = int(value)
+
     return reading
 
 
@@ -149,8 +165,12 @@ class Bridge:
             .field("humidity", r["humidity"])
             .time(r["ts"], WritePrecision.S)
         )
+        for field in ("rssi", "uptime_s"):
+            if field in r:
+                point = point.field(field, r[field])
         self.write_api.write(bucket=self.bucket, record=point)
-        log.info("%s temperature=%.2f humidity=%.2f ts=%d", r["device_id"], r["temperature"], r["humidity"], r["ts"])
+        extras = "".join(f" {k}={r[k]}" for k in ("rssi", "uptime_s") if k in r)
+        log.info("%s temperature=%.2f humidity=%.2f%s ts=%d", r["device_id"], r["temperature"], r["humidity"], extras, r["ts"])
 
 
 def create_mqtt_client(config, handlers, client_id="esp32-iot-kit-bridge"):

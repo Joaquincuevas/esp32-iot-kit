@@ -100,10 +100,10 @@ flowchart LR
 El ESP32 lee el sensor cada 60 s y publica en `devices/{device_id}/telemetry`:
 
 ```json
-{"temperature": 23.40, "humidity": 45.10, "ts": 1762171200}
+{"temperature": 23.40, "humidity": 45.10, "rssi": -58, "uptime_s": 3600, "ts": 1762171200}
 ```
 
-El bridge valida cada mensaje y lo escribe en InfluxDB (measurement `climate`, tag `device_id`, fields `temperature` y `humidity`). Grafana arranca con el datasource y el dashboard ya configurados.
+El bridge valida cada mensaje y lo escribe en InfluxDB (measurement `climate`, tag `device_id`, fields `temperature`, `humidity` y los campos enteros opcionales `rssi` en dBm y `uptime_s` en segundos desde el arranque). Los mensajes antiguos sin `rssi` ni `uptime_s` siguen funcionando, y un `rssi` o `uptime_s` fuera de rango descarta solo ese campo. Grafana arranca con el datasource y el dashboard ya configurados, incluyendo una fila **Device health** para distinguir señal WiFi débil de un bucle de reinicios (ver [troubleshooting](es/troubleshooting.md#faltan-lecturas-wifi-débil-o-reinicios)).
 
 ## Hardware requerido
 
@@ -197,14 +197,14 @@ Con `HA_DISCOVERY` activado, el sensor aparece solo en Home Assistant mediante e
 1. Activa la opción. En la placa, pon `#define HA_DISCOVERY 1` en `firmware/include/config.h` y vuelve a subir el firmware. Sin hardware, pon `HA_DISCOVERY=1` en `.env` y ejecuta `make demo`.
 2. En Home Assistant, abre **Ajustes → Dispositivos y servicios → Añadir integración → MQTT** e ingresa este Mosquitto: broker = la IP del equipo (la misma de `MQTT_HOST`), puerto = `MOSQUITTO_PORT` (`1883`), usuario y contraseña = `MQTT_USER` y `MQTT_PASSWORD` de `.env`.
    ¿Todavía no tienes Home Assistant? `docker compose --profile homeassistant up -d` levanta uno en <http://localhost:8123> (`HA_PORT`, solo `localhost`). Crea el usuario que pide y luego añade la integración MQTT con broker `mosquitto` y puerto `1883`.
-3. Abre **Ajustes → Dispositivos y servicios → MQTT**: el dispositivo `esp32-01` (`demo-01` en la demostración) tiene los sensores **Temperature** (°C) y **Humidity** (%), que se actualizan con cada lectura. Si pasan tres intervalos sin lectura (3 minutos con el `READ_INTERVAL_MS` por defecto, 30 segundos en la demostración), aparecen como no disponibles.
+3. Abre **Ajustes → Dispositivos y servicios → MQTT**: el dispositivo `esp32-01` (`demo-01` en la demostración) tiene los sensores **Temperature** (°C) y **Humidity** (%), y los de diagnóstico **WiFi signal** (dBm) y **Uptime** (s), que se actualizan con cada lectura. Si pasan tres intervalos sin lectura (3 minutos con el `READ_INTERVAL_MS` por defecto, 30 segundos en la demostración), aparecen como no disponibles.
 
-El dispositivo publica las configuraciones retenidas en `homeassistant/sensor/<DEVICE_ID>_temperature/config` y `homeassistant/sensor/<DEVICE_ID>_humidity/config` cada vez que se conecta a MQTT. Los caracteres de `DEVICE_ID` que no son letras, dígitos, `_` ni `-` se convierten en `_` en esos tópicos. El bridge los ignora.
+El dispositivo publica las configuraciones retenidas en `homeassistant/sensor/<DEVICE_ID>_<campo>/config` (`temperature`, `humidity`, `rssi` y `uptime_s`) cada vez que se conecta a MQTT. Los caracteres de `DEVICE_ID` que no son letras, dígitos, `_` ni `-` se convierten en `_` en esos tópicos. El bridge los ignora.
 
-**Eliminar las entidades.** Primero desactiva la opción, o el dispositivo volverá a publicar las configuraciones en su próxima conexión. Luego, con Home Assistant conectado, envía un mensaje retenido vacío a ambos tópicos (cambia `esp32-01` por tu `DEVICE_ID`, `demo-01` en la demostración):
+**Eliminar las entidades.** Primero desactiva la opción, o el dispositivo volverá a publicar las configuraciones en su próxima conexión. Luego, con Home Assistant conectado, envía un mensaje retenido vacío a cada tópico (cambia `esp32-01` por tu `DEVICE_ID`, `demo-01` en la demostración):
 
 ```bash
-for s in temperature humidity; do
+for s in temperature humidity rssi uptime_s; do
   docker compose exec mosquitto sh -c "mosquitto_pub -u \"\$MQTT_USER\" -P \"\$MQTT_PASSWORD\" -r -n -t homeassistant/sensor/esp32-01_$s/config"
 done
 ```
